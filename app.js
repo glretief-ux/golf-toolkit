@@ -331,4 +331,22 @@ function renderAll() {
   renderHole(); renderCard(); renderIndex(); renderPutt(); renderBag();
 }
 fillClubSelects(); renderAll();
+
+/* ---------- 3D effects (three.js, optional) ---------- */
+let fx = null;
+document.body.dataset.tab = 'play';
+document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => { document.body.dataset.tab = b.dataset.tab; }));
+if (S.fx !== false) startFx();
+async function startFx() {
+  try {
+    const m = await import('./fx.bundle.js');
+    m.initTilt();
+    fx = m.initFx();
+  } catch { document.body.classList.add('fx-off'); }
+}
+$('fxBtn').addEventListener('click', async () => {
+  S.fx = S.fx === false; store.save();
+  if (S.fx === false) { fx?.setEnabled(false); document.body.classList.add('fx-off'); }
+  else if (fx) fx.setEnabled(true); else startFx();
+});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

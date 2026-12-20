@@ -47,5 +47,52 @@ td.pts{font-weight:800}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--g);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:9}
 nav button{flex:1;background:none;border:0;color:#c9e0d3;font-size:1rem;font-weight:700;min-height:54px;border-radius:12px}
 nav button.on{background:var(--lime);color:var(--g)}
-canvas{width:100%;margin-top:10px;background:#eaf2ec;border-radius:12px}
+#dispCanvas{width:100%;margin-top:10px;background:#eaf2ec;border-radius:12px}
 .bad{color:var(--bad)}
+
+/* ---------- colour and 3D ---------- */
+:root{--accent:#7bd62f}
+body[data-tab=play]{--accent:#7bd62f}body[data-tab=score]{--accent:#ff8a1f}body[data-tab=hcap]{--accent:#ffc800}
+body[data-tab=putt]{--accent:#18c8e8}body[data-tab=bag]{--accent:#ff3fa4}
+body{padding-bottom:calc(112px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#e9f6ea,#eef2fb 60%,#fdf0f6) fixed}
+header{background:linear-gradient(90deg,#0b3d24,#0f6b5c 55%,#1b4f9c)}
+.card{border-top:6px solid var(--accent);box-shadow:0 8px 20px #0b3d2422,0 1px 3px #0002}
+.card.hero{border-top-color:var(--accent);background:linear-gradient(135deg,#0b3d24 0%,#0f6b5c 55%,#1b4f9c 100%)}
+label{color:#3d5a4c}
+#dFront{color:#ffb84d}#dBack{color:#6fd3ff}
+summary{color:#1b4f9c}
+.chip{background:linear-gradient(180deg,#ffd84d,#ffb300);color:#3a2a00;box-shadow:0 4px 0 #b07a00;transform:none}
+.chip:active{transform:translateY(3px);box-shadow:0 1px 0 #b07a00}
+
+.btn{--c:#2f7bff;--c2:#1a4cb0;--rx:0deg;--ry:0deg;color:#fff;border:0;margin-bottom:7px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));
+  box-shadow:0 7px 0 var(--c2),0 12px 18px #0004,inset 0 2px 0 #fff6;
+  transform:perspective(500px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition:transform .12s ease,box-shadow .12s ease;text-shadow:0 1px 0 #0003}
+.btn:active{transform:perspective(500px) translateY(6px) rotateX(var(--rx)) rotateY(var(--ry));box-shadow:0 1px 0 var(--c2),0 3px 6px #0004,inset 0 2px 0 #fff4}
+.btn.primary{--c:#7bd62f;--c2:#3f8a0a;color:#0b3d24;text-shadow:0 1px 0 #fff5;background:linear-gradient(180deg,#d9ff8f,#7bd62f)}
+.hero .btn,.hero .btn.primary{border:0}
+.hero .btn{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));color:#fff}
+.hero .btn.primary{color:#0b3d24;background:linear-gradient(180deg,#d9ff8f,#7bd62f)}
+.btn.sm{margin-bottom:7px}
+#courseGo,#prevHole,#nextHole,#tiltUse{--c:#2f7bff;--c2:#1a4cb0}
+#markPin,#clearRound{--c:#ff7a1a;--c2:#b84a00}
+#clearRound{--c:#ee4d5a;--c2:#a31f2c}
+#autoElev,#exportBtn{--c:#12b5a6;--c2:#0a7a6f}
+#shotStart,#recGo{--c:#8b5cf6;--c2:#5b32b8}
+#shotSave{--c:#ff3fa4;--c2:#b3126f}
+#addDiff{--c:#ffc800;--c2:#b38a00;color:#3a2a00;text-shadow:none}
+#prevHole,#nextHole{--c:#ffb300;--c2:#b07a00;color:#3a2a00;text-shadow:none}
+
+nav{background:linear-gradient(180deg,#0f6b5c,#0b3d24);gap:4px;box-shadow:0 -6px 20px #0005}
+nav button{min-height:86px;padding-top:52px;font-size:.9rem;position:relative;border-radius:16px;
+  background:linear-gradient(180deg,#ffffff14,#00000022);box-shadow:0 5px 0 #05241a;transition:transform .1s,box-shadow .1s}
+nav button:active{transform:translateY(4px);box-shadow:0 1px 0 #05241a}
+nav button.on{color:#0b3d24;box-shadow:0 5px 0 var(--accent-d,#3f8a0a)}
+nav button[data-tab=play].on{background:linear-gradient(180deg,#e6ffb0,#7bd62f);--accent-d:#3f8a0a}
+nav button[data-tab=score].on{background:linear-gradient(180deg,#ffd9b0,#ff8a1f);--accent-d:#b85600}
+nav button[data-tab=hcap].on{background:linear-gradient(180deg,#fff1a8,#ffc800);--accent-d:#b38a00}
+nav button[data-tab=putt].on{background:linear-gradient(180deg,#b5f1ff,#18c8e8);--accent-d:#0b8aa3}
+nav button[data-tab=bag].on{background:linear-gradient(180deg,#ffc2e3,#ff3fa4);--accent-d:#b3126f}
+body.fx-off nav button{padding-top:0}
+@media (prefers-reduced-motion:reduce){.btn,nav button{transition:none}}

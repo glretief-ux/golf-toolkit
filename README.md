@@ -4,7 +4,7 @@ A free, open-source take on [GolfKit](https://golfkit.dev) (a paid golf data API
 
 GolfKit sells 71 golf tools behind an API key, billed per call. This repo gives you the same kind of toolbox with no key, no billing and no server:
 
-- **A home-screen web app** for iPhone (Play, Score, Index, Putt, Bag).
+- **A home-screen web app** for iPhone (Play, Score, Index, Putt, Bag) with colourful 3D buttons: three.js spinning golf icons on the tabs, confetti on tap, and press-down 3D buttons. The "3D" chip in the header turns the effects off.
 - **A dependency-free JavaScript library** (`src/core.js`) with the maths.
 - **An MCP server** (`mcp/server.js`) so Claude and other agents can call the same tools.
 
@@ -45,6 +45,7 @@ Tools: `score_differential`, `handicap_index`, `course_handicap`, `strokes_per_h
 ```bash
 npm test                  # unit tests, no install needed
 python3 -m http.server    # then open http://localhost:8000
+npm install && npm run build:fx   # only if you edit src/fx.js
 ```
 
 ## Honest limits

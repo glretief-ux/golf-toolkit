@@ -1,5 +1,5 @@
-const CACHE = 'golf-toolkit-v1';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'src/core.js', 'src/osm.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-512.png'];
+const CACHE = 'golf-toolkit-v2';
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'src/core.js', 'src/osm.js', 'fx.bundle.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
