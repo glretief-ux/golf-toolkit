@@ -2,7 +2,7 @@
 // One transparent WebGL canvas covers the screen; the camera maps 1 world unit to 1 CSS pixel at z = 0.
 import * as THREE from 'three';
 
-const COLORS = { play: 0x7bd62f, score: 0xff8a1f, hcap: 0xffc800, putt: 0x18c8e8, bag: 0xff3fa4 };
+const COLORS = { play: 0x7bd62f, score: 0xff8a1f, hcap: 0xffc800, putt: 0x18c8e8, bag: 0xff3fa4, range: 0x9b6bff };
 const CONFETTI = [0xc8f169, 0xff8a1f, 0xffc800, 0x18c8e8, 0xff3fa4, 0x9b6bff, 0xffffff];
 
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.15, ...o });
@@ -57,6 +57,18 @@ const ICONS = {
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 20), mat(0xffffff, { roughness: 0.2 }));
     ball.position.set(0.5, -0.62, 0.2);
     g.add(shaft, head, ball); return g;
+  },
+  range() { // tee, ball and an arcing trail
+    const g = new THREE.Group();
+    const tee = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.45, 12), mat(0xffc800));
+    tee.position.set(-0.45, -0.7, 0); tee.rotation.z = Math.PI;
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 20), mat(0xffffff, { roughness: 0.2 }));
+    ball.position.set(-0.45, -0.38, 0);
+    const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push(new THREE.Vector3(-0.45 + t * 1.2, -0.38 + Math.sin(t * Math.PI) * 1.0 - t * 0.2, 0)); }
+    const trail = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, 0.06, 8), mat(COLORS.range, { emissive: 0x30105a }));
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14), mat(0xff3fa4));
+    tip.position.copy(pts[24]);
+    g.add(tee, ball, trail, tip); return g;
   },
   bag() { // golf bag with clubs
     const g = new THREE.Group();

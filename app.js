@@ -1,4 +1,5 @@
 import * as g from './src/core.js';
+import { initRange } from './src/range.js';
 import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js';
 
 const $ = (id) => document.getElementById(id);
@@ -331,6 +332,8 @@ function renderAll() {
   renderHole(); renderCard(); renderIndex(); renderPutt(); renderBag();
 }
 fillClubSelects(); renderAll();
+const range = initRange({ S, store, fmt, unit, toM, CLUBS, renderBag });
+$('unitBtn').addEventListener('click', () => { document.querySelectorAll('.rgUnit').forEach((e) => { e.textContent = unit(); }); $('rgDist').value = Math.round(S.units === 'yd' ? (S.range.dist || 5) * 1.09361 : (S.range.dist || 5)); });
 
 /* ---------- 3D effects (three.js, optional) ---------- */
 let fx = null;

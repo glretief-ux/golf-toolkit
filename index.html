@@ -158,6 +158,68 @@
     </div>
     <div class="card"><button id="exportBtn" class="btn">Copy all my data</button><div class="muted">Data stays on this phone. OpenStreetMap contributors (ODbL) provide course maps.</div></div>
   </section>
+  <!-- DRIVING RANGE -->
+  <section id="range" class="tab">
+    <div class="card">
+      <div class="row">
+        <button id="rgModeBall" class="btn primary">Ball flight</button>
+        <button id="rgModeSwing" class="btn">Swing</button>
+      </div>
+    </div>
+
+    <div id="rgBallPane">
+      <div class="card">
+        <div class="grid2">
+          <label>Club<select id="rgClub"></select></label>
+          <label>Hand<select id="rgHand"><option value="right">Right</option><option value="left">Left</option></select></label>
+          <label>Phone position<select id="rgView"><option value="behind">Behind the ball</option><option value="side">Side on</option></select></label>
+          <label>Distance to ball <span class="rgUnit"></span><input id="rgDist" type="number" inputmode="decimal"></label>
+          <label>Camera view angle °<input id="rgFov" type="number" inputmode="decimal"></label>
+        </div>
+        <div class="muted">Best results: landscape, phone on a tripod about 4 to 6 m behind the ball, looking along the target line, the ball low in the picture and the whole sky above it in view.</div>
+      </div>
+      <div class="card">
+        <div class="row"><button id="rgOpen" class="btn primary">Open camera</button><button id="rgArm" class="btn" disabled>Arm</button></div>
+        <div id="rgCamBox" hidden>
+          <div class="camwrap"><video id="rgVideo" playsinline muted></video><canvas id="rgOverlay"></canvas></div>
+          <div id="rgInfo" class="muted"></div>
+        </div>
+        <div id="rgStatus" class="result">Open the camera, tap the ball, press Arm, then hit.</div>
+      </div>
+      <div id="rgResult" class="card" hidden>
+        <div id="rgNums" class="stats"></div>
+        <div id="rgConf" class="muted"></div>
+        <canvas id="rgSide" class="chart" width="640" height="300"></canvas>
+        <canvas id="rgTop" class="chart" width="640" height="300"></canvas>
+        <div class="row"><button id="rgSave" class="btn primary">Save to Bag</button><button id="rgAgain" class="btn">Close</button></div>
+        <div class="muted">Speed, launch and curve are estimated from one camera by fitting a physics model, so treat them as good guides, not radar readings. Phone-camera frame rate and the distance you enter matter most.</div>
+      </div>
+    </div>
+
+    <div id="rgSwingPane" hidden>
+      <div class="card">
+        <label>Camera angle
+          <select id="swView"><option value="face">Facing you (face on)</option><option value="down">Down the line (from behind)</option></select>
+        </label>
+        <div class="row">
+          <button id="swRecord" class="btn primary">Record a swing</button>
+          <label class="btn filebtn">Pick a video<input id="swFile" type="file" accept="video/*" hidden></label>
+        </div>
+        <video id="swVideo" playsinline muted hidden></video>
+        <div id="swStatus" class="result">Film one full swing, about 3 seconds, from address to finish. The whole golfer must stay in view.</div>
+      </div>
+      <div id="swResult" class="card" hidden>
+        <div class="scorebox"><b id="swScore"></b><span id="swScoreLbl"></span></div>
+        <ul id="swTips" class="tips"></ul>
+        <div id="swMetrics" class="metrics"></div>
+        <canvas id="swCanvas" class="chart" width="640" height="560"></canvas>
+        <input id="swSlider" type="range" min="0" max="1" value="0" step="1" style="width:100%">
+        <div class="row"><button class="btn" data-ph="address">Address</button><button class="btn" data-ph="top">Top</button><button class="btn" data-ph="impact">Impact</button><button class="btn" data-ph="finish">Finish</button></div>
+        <button id="swSave" class="btn">Save score</button>
+        <div class="muted">Angles come from a single camera, so they are estimates that are most reliable face on. For a general guide to your swing, not a coach's verdict.</div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <nav>
@@ -166,6 +228,7 @@
   <button data-tab="hcap">Index</button>
   <button data-tab="putt">Putt</button>
   <button data-tab="bag">Bag</button>
+  <button data-tab="range">Driving<br>range</button>
 </nav>
 <script type="module" src="app.js"></script>
 </body>
