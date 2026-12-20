@@ -111,7 +111,7 @@ export function initFx() {
     slots.forEach((s) => {
       const r = s.btn.getBoundingClientRect();
       s.cx = r.left + r.width / 2 - W / 2;
-      s.cy = H / 2 - (r.top + 38);
+      s.cy = H / 2 - (r.top + 33);
       s.size = Math.min(r.width * 0.62, 54);
     });
   }
@@ -175,7 +175,7 @@ export function initFx() {
       const bob = reduce ? 0 : Math.sin(time * 3 + s.cx) * (on ? 4 : 1.2);
       const jump = Math.sin(s.bounce * Math.PI) * 14;
       s.group.position.set(s.cx, s.cy + bob + jump, 0);
-      const scale = s.size * (on ? 0.82 : 0.66);
+      const scale = s.size * (on ? 0.68 : 0.62);
       s.group.scale.setScalar(scale);
       if (!reduce) s.group.rotation.y += dt * (on ? 2.4 : 0.7);
       s.group.rotation.x = 0.35;
