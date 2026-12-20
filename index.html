@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Golf Toolkit">
+<meta name="theme-color" content="#0b3d24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+<title>Golf Toolkit</title>
+</head>
+<body>
+<header>
+  <h1>⛳ Golf Toolkit</h1>
+  <button id="unitBtn" class="chip" aria-label="Switch units">m</button>
+</header>
+
+<main>
+  <!-- PLAY -->
+  <section id="play" class="tab active">
+    <div class="card">
+      <label>Course</label>
+      <div class="row">
+        <input id="courseQ" type="search" placeholder="Search course name" enterkeyhint="search">
+        <button id="courseGo" class="btn">Find</button>
+      </div>
+      <div id="courseList" class="list"></div>
+      <div id="courseStatus" class="muted"></div>
+    </div>
+
+    <div class="card hero">
+      <div class="row between">
+        <button id="prevHole" class="btn sm" aria-label="Previous hole">‹</button>
+        <div class="center"><div id="holeTitle" class="big">No hole</div><div id="holeSub" class="muted">Pick a course or mark a pin</div></div>
+        <button id="nextHole" class="btn sm" aria-label="Next hole">›</button>
+      </div>
+      <div class="yards">
+        <div><span class="lbl">Front</span><span id="dFront" class="num">–</span></div>
+        <div class="mid"><span class="lbl">Centre</span><span id="dCenter" class="num huge">–</span></div>
+        <div><span class="lbl">Back</span><span id="dBack" class="num">–</span></div>
+      </div>
+      <div id="playsLike" class="plays muted"></div>
+      <div id="gpsStatus" class="muted">GPS off</div>
+      <div class="row">
+        <button id="gpsBtn" class="btn primary">Start GPS</button>
+        <button id="markPin" class="btn">Mark pin here</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>Hazards on this hole</label>
+      <div id="hazards" class="list muted">None loaded</div>
+    </div>
+
+    <details class="card">
+      <summary>Conditions (plays-like)</summary>
+      <div class="grid2">
+        <label>Temperature °C<input id="temp" type="number" inputmode="decimal" value="20"></label>
+        <label>Wind km/h<input id="wind" type="number" inputmode="decimal" value="0"></label>
+        <label>Wind is<select id="windDir"><option value="head">Into you</option><option value="tail">Helping</option><option value="none">Across</option></select></label>
+        <label>Elevation change m (+ uphill)<input id="elev" type="number" inputmode="decimal" value="0"></label>
+        <label>Altitude m<input id="alt" type="number" inputmode="decimal" value="0"></label>
+        <button id="autoElev" class="btn">Auto elevation</button>
+      </div>
+    </details>
+
+    <div class="card">
+      <label>Measure a shot</label>
+      <div class="row">
+        <button id="shotStart" class="btn">Ball is here</button>
+        <button id="shotEnd" class="btn primary">Measure to ball</button>
+      </div>
+      <div class="row"><select id="shotClub"></select><button id="shotSave" class="btn">Save shot</button></div>
+      <div id="shotResult" class="muted">Stand at the ball, tap Ball is here, hit, walk to it, tap Measure.</div>
+    </div>
+  </section>
+
+  <!-- SCORE -->
+  <section id="score" class="tab">
+    <div class="card">
+      <div class="grid2">
+        <label>Handicap index<input id="hi" type="number" inputmode="decimal" step="0.1" value="18"></label>
+        <label>Allowance %<input id="allow" type="number" inputmode="numeric" value="95"></label>
+        <label>Course rating<input id="cr" type="number" inputmode="decimal" step="0.1" value="72"></label>
+        <label>Slope<input id="slope" type="number" inputmode="numeric" value="113"></label>
+      </div>
+      <div id="hcpOut" class="muted"></div>
+    </div>
+    <div class="card">
+      <div id="card"></div>
+      <div id="totals" class="totals"></div>
+      <div class="row">
+        <button id="saveRound" class="btn primary">Save round</button>
+        <button id="clearRound" class="btn">Clear</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HANDICAP -->
+  <section id="hcap" class="tab">
+    <div class="card hero center">
+      <div class="lbl">Handicap index</div>
+      <div id="idxOut" class="num huge">–</div>
+      <div id="idxNote" class="muted">Save 3 rounds to get an index.</div>
+    </div>
+    <div class="card">
+      <label>Add a differential by hand</label>
+      <div class="row"><input id="manDiff" type="number" inputmode="decimal" step="0.1" placeholder="e.g. 16.4"><button id="addDiff" class="btn">Add</button></div>
+    </div>
+    <div class="card"><label>Rounds</label><div id="rounds" class="list"></div></div>
+  </section>
+
+  <!-- PUTT -->
+  <section id="putt" class="tab">
+    <div class="card">
+      <div class="grid2">
+        <label>Putt length m<input id="pLen" type="number" inputmode="decimal" step="0.1" value="3"></label>
+        <label>Stimp ft<input id="pStimp" type="number" inputmode="decimal" step="0.5" value="10"></label>
+        <label>Across slope %<input id="pAcross" type="number" inputmode="decimal" step="0.1" value="1.5"></label>
+        <label>Along slope % (+ uphill)<input id="pAlong" type="number" inputmode="decimal" step="0.1" value="0"></label>
+      </div>
+      <div class="muted">Across: + means the ball breaks left to right.</div>
+      <div id="puttOut" class="result"></div>
+    </div>
+    <div class="card">
+      <label>Measure slope with your iPhone</label>
+      <div class="muted">Lay the phone flat on the green, top edge pointing at the hole. Tap, then hold still.</div>
+      <div class="row"><button id="tiltBtn" class="btn primary">Measure slope</button><button id="tiltUse" class="btn">Use values</button></div>
+      <div id="tiltOut" class="result"></div>
+    </div>
+  </section>
+
+  <!-- BAG -->
+  <section id="bag" class="tab">
+    <div class="card">
+      <label>Log a shot by hand</label>
+      <div class="grid2">
+        <label>Club<select id="mClub"></select></label>
+        <label>Carry m<input id="mCarry" type="number" inputmode="decimal"></label>
+        <label>Offline m (+ right)<input id="mOff" type="number" inputmode="decimal" value="0"></label>
+        <button id="mAdd" class="btn primary">Add</button>
+      </div>
+    </div>
+    <div class="card"><label>Your bag</label><div id="bagOut" class="list"></div></div>
+    <div class="card"><label>Dispersion</label>
+      <select id="dClub"></select>
+      <div id="dispOut" class="result"></div>
+      <canvas id="dispCanvas" width="640" height="420"></canvas>
+    </div>
+    <div class="card">
+      <label>Club for a distance</label>
+      <div class="row"><input id="recDist" type="number" inputmode="decimal" placeholder="distance"><button id="recGo" class="btn">Suggest</button></div>
+      <div id="recOut" class="result"></div>
+    </div>
+    <div class="card"><button id="exportBtn" class="btn">Copy all my data</button><div class="muted">Data stays on this phone. OpenStreetMap contributors (ODbL) provide course maps.</div></div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="play" class="on">Play</button>
+  <button data-tab="score">Score</button>
+  <button data-tab="hcap">Index</button>
+  <button data-tab="putt">Putt</button>
+  <button data-tab="bag">Bag</button>
+</nav>
+<script type="module" src="app.js"></script>
+</body>
+</html>

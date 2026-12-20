@@ -1,0 +1,12 @@
+{
+  "name": "golf-toolkit",
+  "version": "1.0.0",
+  "description": "Free golf toolkit for iPhone: GPS yardages, WHS handicap, scorecard, plays-like, putt read, shot dispersion, plus an MCP server.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "mcp": "node mcp/server.js"
+  },
+  "engines": { "node": ">=20" }
+}
