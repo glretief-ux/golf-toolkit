@@ -65,7 +65,7 @@ export function analyseSwing(frames, { view = 'face', hand = 'right', aspect = 9
 
   add({ key: 'tempo', label: 'Tempo (back : down)', value: tempo, display: `${tempo.toFixed(1)} : 1`, status: grade(tempo, [2.5, 3.5], [2, 4.2]),
     tip: tempo > 3.5 ? 'Backswing is slow compared with your downswing. Start the downswing a touch earlier, smoothly.' : tempo < 2.5 ? 'Downswing is slow or the backswing is rushed. Take the club back more slowly.' : 'Tempo is close to the classic 3 to 1.' });
-  add({ key: 'times', label: 'Backswing / downswing', value: back, display: `${back.toFixed(2)} s / ${down.toFixed(2)} s`, status: 'info', tip: '' });
+  add({ key: 'times', label: 'Backswing / downswing (clip time)', value: back, display: `${back.toFixed(2)} s / ${down.toFixed(2)} s`, status: 'info', tip: '' });
 
   const W = (name, i) => frames[i].w && frames[i].w[LM[name]];
   if (frames[0].w) {

@@ -240,10 +240,12 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag }) {
     try {
       await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('video')); });
     } catch { swStatus('That video could not be opened.', true); return; }
-    if (!(v.duration > 0.8) || v.duration > 25) { swStatus('Use a clip of 1 to 20 seconds that covers one swing.', true); return; }
+    if (!(v.duration > 0.8) || v.duration > 30) { swStatus('Use a clip of 1 to 30 seconds that covers one swing.', true); return; }
     let lm;
     try { lm = await getLandmarker(); } catch (e) { swStatus('The pose model could not load. Check your connection once, then try again.', true); return; }
-    const total = Math.min(160, Math.ceil(v.duration * 30)), dt = v.duration / total;
+    // Slow-motion clips hold far more frames per second, so sample up to 60 a second of clip time (max 300).
+    const total = Math.min(300, Math.max(30, Math.ceil(v.duration * 60))), dt = v.duration / total;
+    $('swInfo').textContent = `Clip ${v.videoWidth}×${v.videoHeight}, ${v.duration.toFixed(1)} s. Reading ${total} frames.`;
     const frames = [];
     for (let i = 0; i < total; i++) {
       const t = Math.min(v.duration - 0.01, i * dt);
@@ -271,7 +273,7 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag }) {
     const btn = $('swRecord');
     if (rec) { rec.stop(); return; }
     if (!window.MediaRecorder) { swStatus('Recording is not supported here. Use "Pick a video" and film with the Camera app.', true); return; }
-    try { recStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } }); } catch { swStatus('Camera blocked. Allow it for this site, or use "Pick a video".', true); return; }
+    try { recStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 60 } } }); } catch { swStatus('Camera blocked. Allow it for this site, or use "Pick a video".', true); return; }
     const sv = $('swVideo'); sv.srcObject = recStream; sv.hidden = false; await sv.play().catch(() => {});
     recChunks = []; rec = new MediaRecorder(recStream);
     rec.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); };

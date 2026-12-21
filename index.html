@@ -227,6 +227,15 @@
           <label class="btn filebtn">Pick a video<input id="swFile" type="file" accept="video/*" hidden></label>
         </div>
         <video id="swVideo" playsinline muted hidden></video>
+        <details class="more"><summary>Sharper analysis: use slow motion (240 fps)</summary>
+          <ol class="tips">
+            <li>Open the iPhone <b>Camera</b> app and choose <b>Slo-mo</b>. Tap the format button and pick <b>1080p, 240 fps</b>.</li>
+            <li>Put the phone on a tripod 3 to 4 m away, face on or down the line, in good light. Keep your whole body in view.</li>
+            <li>Film one swing, then come back here and tap <b>Pick a video</b>.</li>
+          </ol>
+          <div class="muted">Safari cannot record at 240 fps itself, only the Camera app can. "Record a swing" here uses up to 1080p at 60 fps. Slow-motion clips give much better impact timing. Tempo is shown as a ratio, so it stays correct however the clip is slowed.</div>
+        </details>
+        <div id="swInfo" class="muted"></div>
         <div id="swStatus" class="result">Film one full swing, about 3 seconds, from address to finish. The whole golfer must stay in view.</div>
       </div>
       <div id="swResult" class="card" hidden>
