@@ -77,7 +77,7 @@ const weight = { city: 0.35, town: 0.4, suburb: 0.9, village: 0.9, hamlet: 1.6 }
 // Names from the published list of affiliated clubs (names only), used to name unnamed courses and to see what is missing.
 const clubs = JSON.parse(readFileSync(new URL('./za-clubs.json', import.meta.url), 'utf8'));
 const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
-const same = (a, b) => a && b && (a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a) || a.endsWith(b))) || (Math.min(a.length, b.length) >= 7 && lev(a, b) <= 1));
+const same = (a, b) => a && b && (a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a) || a.endsWith(b) || b.endsWith(a))) || (Math.min(a.length, b.length) >= 7 && lev(a, b) <= 1));
 kept.forEach((o) => { o.prov = feats.prov.find((p) => inside(o.c, p)); });
 const provName = (o) => (o.prov ? o.prov.t['name:en'] || o.prov.t.name : '');
 const placeNames = (p) => [p.t.name, p.t['name:en'], p.t['name:af'], p.t.old_name, p.t.alt_name].filter(Boolean).flatMap((x) => x.split(/[;(]/)).map((x) => x.replace(/\W/g, '').toLowerCase());
@@ -92,12 +92,29 @@ for (const strict of [true, false]) for (const c of clubs) {
 for (const c of clubs) {
   if (c.done) continue;
   const names = [c.name, ...(c.also || [])].map((x) => x.replace(/\W/g, '').toLowerCase());
-  c.town = PLACES.filter((p) => placeNames(p).some((n) => names.includes(n)) && feats.prov.some((q) => (q.t['name:en'] || q.t.name) === c.prov && inside(p.c, q))).sort((x, y) => weight[x.t.place] - weight[y.t.place])[0];
+  const also = new Set((c.also || []).map((x) => x.replace(/\W/g, '').toLowerCase()));
+  c.towns = PLACES.filter((p) => { const pn = placeNames(p); return pn.some((n) => names.includes(n)) && (pn.some((n) => also.has(n)) || feats.prov.some((q) => (q.t['name:en'] || q.t.name) === c.prov && inside(p.c, q))); })
+    .sort((x, y) => weight[x.t.place] - weight[y.t.place]);
+  c.town = c.towns[0];
 }
-const pairs = clubs.filter((c) => !c.done && c.town).flatMap((c) => kept.filter((o) => !o.club && !o.t.name && o.prov && km(o.c, c.town.c) < 9).map((o) => [km(o.c, c.town.c), c, o])).sort((x, y) => x[0] - y[0]);
-for (const [d, c, o] of pairs) if (!c.done && !o.club) { c.done = o; o.club = c; o.t.name = c.name; o.guess = true; named.push(`${c.name} ${d.toFixed(1)}km`); }
+const open = kept.filter((o) => !o.club && !o.t.name && o.prov);
+const pairs = clubs.filter((c) => !c.done && c.town).flatMap((c) => open.map((o) => [Math.min(...c.towns.map((p) => km(o.c, p.c))), c, o])).filter(([d]) => d < 12).sort((x, y) => x[0] - y[0]);
+for (const [d, c, o] of pairs) {
+  if (c.done || o.club) continue;
+  // sure when it is close to the town, or when it is the only candidate for the only club there
+  const alone = pairs.filter((q) => q[1] === c).length === 1 && pairs.filter((q) => q[2] === o).length === 1;
+  c.done = o; o.club = c;
+  if ((d < 2.5 && pairs.filter((q) => q[2] === o && q[0] < d + 1).length === 1) || alone) { o.t.name = c.name; o.guess = true; } else o.maybe = c.name;
+  named.push(`${o.maybe ? '?' : ''}${c.name} ${d.toFixed(1)}km`);
+}
+// "West Course" and the like say nothing on their own
+const VAGUE = /^((east|west|north|south|blue|red|green|championship)\s*)*(golf )?(course|club)$/i;
+for (const o of kept) if (VAGUE.test(o.t.name || '')) {
+  const host = o.club ? o : kept.find((q) => q !== o && q.club && km(q.c, o.c) < 2);
+  if (host) { o.t.name = /^golf /i.test(o.t.name) ? host.club.name : `${host.club.name} (${o.t.name})`; } else o.vague = true;
+}
 for (const c of clubs) if (!c.done) {
-  if (c.town) kept.push({ id: `x${key(c.name)}`, t: { name: c.name }, g: { type: 'Point', coordinates: c.town.c }, c: c.town.c, b: [...c.town.c, ...c.town.c], parts: [], club: c, approx: true, prov: feats.prov.find((p) => inside(c.town.c, p)) });
+  if (c.town) kept.push({ id: `x${key(c.name)}`, t: { name: c.name }, g: { type: 'Point', coordinates: c.town.c }, c: c.town.c, b: [...c.town.c, ...c.town.c], parts: [], club: c, approx: true, prov: feats.prov.find((p) => (p.t['name:en'] || p.t.name) === c.prov) });
   missing.push(`${c.name} (${c.prov})${c.town ? ' town' : ' NOWHERE'}`);
 }
 const nice = (n) => (/golf|club|links|estate|course|park|resort|gc\b/i.test(n) ? n : `${n} Golf Club`);
@@ -116,12 +133,13 @@ for (const o of kept) {
   const holes = parts.filter((p) => p[0] === 'h').length, greens = parts.filter((p) => p[0] === 'g').length;
   const id = String(o.id).replace(/\W/g, '');
   const raw = (o.t['name:en'] || o.t.name || '').replace(/[\u200b-\u200d]/g, '').trim();
-  const name = o.guess || o.approx ? nice(raw) : raw || `Golf course near ${town}`;
+  const name = o.guess || o.approx ? nice(raw) : o.vague ? `${raw} near ${town}` : raw.replace('Golg', 'Golf') || `Golf course near ${town}`;
   const e = { id, name, town, prov: prov.t['name:en'] || prov.t.name, lat: +o.c[1].toFixed(5), lon: +o.c[0].toFixed(5), holes, greens };
   if (o.t.alt_name || o.t.old_name) e.alt = [o.t.alt_name, o.t.old_name].filter(Boolean).join(' ');
   const of = o.club?.holes || +o.t.holes; if (of) e.of = of;
   if (o.club && !same(key(o.club.name), key(name))) e.alt = [e.alt, o.club.name].filter(Boolean).join(' ');
   if (o.approx) e.approx = 1;
+  if (o.maybe) e.maybe = o.maybe;
   if (!o.t.name) e.unnamed = 1;
   index.push(e);
   if (holes || greens) writeFileSync(`data/za/${id}.json`, JSON.stringify(parts));
