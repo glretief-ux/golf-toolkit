@@ -4,7 +4,7 @@ import { makeCamera, focalFromFov, fitShot, shapeLabel, toMph, flightSummary } f
 import { analyseSwing, LM } from './swing.js';
 
 const $ = (id) => document.getElementById(id);
-const PROC_W = 640;
+const QUALITY = { '720': { w: 1280, h: 720, proc: 640 }, '1080': { w: 1920, h: 1080, proc: 960 }, '2160': { w: 3840, h: 2160, proc: 1280 } };
 const MP_BASE = './vendor/mediapipe/';
 const MODEL_URLS = [
   './vendor/mediapipe/pose_landmarker_lite.task',
@@ -12,7 +12,7 @@ const MODEL_URLS = [
 ];
 
 export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag }) {
-  const R = { set: Object.assign({ club: '7i', hand: 'right', view: 'behind', dist: 5, fov: 65, mode: 'ball', swingView: 'face' }, S.range || {}) };
+  const R = { set: Object.assign({ club: '7i', hand: 'right', view: 'behind', dist: 5, fov: 65, mode: 'ball', swingView: 'face', quality: '1080' }, S.range || {}) };
   S.range = R.set;
   const persist = () => { S.range = R.set; store.save(); };
   const status = (t, bad) => { const e = $('rgStatus'); e.textContent = t; e.className = 'result' + (bad ? ' bad' : ''); };
@@ -23,7 +23,7 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag }) {
     const el = $(id); el.value = R.set[key];
     el.addEventListener('change', () => { R.set[key] = num ? parseFloat(el.value) || R.set[key] : el.value; persist(); });
   };
-  bind('rgClub', 'club'); bind('rgHand', 'hand'); bind('rgView', 'view'); bind('rgFov', 'fov', true); bind('swView', 'swingView');
+  bind('rgClub', 'club'); bind('rgHand', 'hand'); bind('rgView', 'view'); bind('rgFov', 'fov', true); bind('swView', 'swingView'); bind('rgQuality', 'quality');
   $('rgDist').value = Math.round(unit() === 'yd' ? R.set.dist * 1.09361 : R.set.dist);
   $('rgDist').addEventListener('change', () => { R.set.dist = Math.max(2, toM(parseFloat($('rgDist').value) || 5)); persist(); });
   document.querySelectorAll('.rgUnit').forEach((e) => { e.textContent = unit(); });
@@ -41,26 +41,26 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag }) {
 
   /* ---------- camera ---------- */
   let stream = null, vid = $('rgVideo'), proc = document.createElement('canvas'), pctx = null;
-  let tracker = null, ball = null, loopOn = false, procW = PROC_W, procH = 360, gray = null, lastUV = null;
+  let tracker = null, ball = null, loopOn = false, procW = 640, procH = 360, gray = null, lastUV = null;
   const ov = $('rgOverlay'), octx = ov.getContext('2d');
 
   async function startCamera() {
     if (stream) return true;
     if (!navigator.mediaDevices?.getUserMedia) { status('This browser cannot open the camera. Use Safari on the iPhone over https.', true); return false; }
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60, min: 24 } } });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: QUALITY[R.set.quality].w }, height: { ideal: QUALITY[R.set.quality].h }, frameRate: { ideal: 60, min: 24 } } });
     } catch (e) { status('Camera blocked. Allow camera access for this site in Settings, then try again.', true); return false; }
     vid.srcObject = stream; vid.setAttribute('playsinline', ''); vid.muted = true;
     await vid.play().catch(() => {});
     await new Promise((r) => (vid.videoWidth ? r() : vid.addEventListener('loadedmetadata', r, { once: true })));
     const s = stream.getVideoTracks()[0].getSettings();
     R.fps = s.frameRate || 30;
-    procW = Math.min(PROC_W, vid.videoWidth); procH = Math.round(procW * vid.videoHeight / vid.videoWidth);
+    procW = Math.min(QUALITY[R.set.quality].proc, vid.videoWidth); procH = Math.round(procW * vid.videoHeight / vid.videoWidth);
     proc.width = procW; proc.height = procH; pctx = proc.getContext('2d', { willReadFrequently: true });
     ov.width = procW; ov.height = procH; gray = new Uint8Array(procW * procH);
     $('rgCamBox').hidden = false; $('rgOff').hidden = false;
     $('rgCamBox').scrollIntoView({ block: 'center', behavior: 'smooth' });
-    $('rgInfo').textContent = `Camera ${vid.videoWidth}×${vid.videoHeight} at about ${Math.round(R.fps)} fps`;
+    $("rgInfo").textContent = `Camera ${vid.videoWidth}×${vid.videoHeight} at about ${Math.round(R.fps)} fps, analysed at ${procW} px wide`;
     return true;
   }
   function stopCamera() {

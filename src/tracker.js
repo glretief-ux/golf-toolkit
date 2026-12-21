@@ -65,13 +65,14 @@ export function findBlobs(cur, prev, w, h, { thr = 26, minArea = 1, maxArea = 50
 export class ShotTracker {
   constructor({ w, h, ball, fps = 60, maxSeconds = 7 }) {
     Object.assign(this, { w, h, ball, fps, maxSeconds });
+    this.k = w / 640; // thresholds below were tuned at 640 px wide
     this.state = 'idle';
     this.points = [];
   }
 
   arm(gray) {
-    this.base = boxMax(gray, this.w, this.h, this.ball.u, this.ball.v, 7);
-    this.baseMean = boxMean(gray, this.w, this.h, this.ball.u, this.ball.v, 7);
+    this.base = boxMax(gray, this.w, this.h, this.ball.u, this.ball.v, Math.round(7 * this.k));
+    this.baseMean = boxMean(gray, this.w, this.h, this.ball.u, this.ball.v, Math.round(7 * this.k));
     this.prev = gray.slice();
     this.state = 'armed'; this.changed = 0; this.misses = 0; this.points = []; this.t0 = null;
   }
@@ -79,7 +80,7 @@ export class ShotTracker {
   // Returns the current state. Call once per camera frame with the frame time in seconds.
   feed(gray, t) {
     if (this.state === 'armed') {
-      const m = boxMax(gray, this.w, this.h, this.ball.u, this.ball.v, 7);
+      const m = boxMax(gray, this.w, this.h, this.ball.u, this.ball.v, Math.round(7 * this.k));
       if (Math.abs(m - this.base) > Math.max(24, 0.4 * (this.base - this.baseMean))) this.changed++; else this.changed = 0;
       if (this.changed >= 2) { this.state = 'tracking'; this.t0 = t; this.lastT = t; }
       this.prev.set(gray);
@@ -98,10 +99,10 @@ export class ShotTracker {
       if (b) { vx = (a.u - b.u) / (a.t - b.t); vy = (a.v - b.v) / (a.t - b.t); }
       const gap = t - (this.t0 + a.t);
       pred = { x: a.u + vx * gap, y: a.v + vy * gap };
-      gate = n === 1 ? this.h * 0.3 : 14 + 1.2 * Math.hypot(vx, vy) * dt + 10 * this.misses;
+      gate = n === 1 ? this.h * 0.3 : (14 + 10 * this.misses) * this.k + 1.2 * Math.hypot(vx, vy) * dt;
       roi = { x0: pred.x - gate, x1: pred.x + gate, y0: pred.y - gate, y1: pred.y + gate };
     }
-    const blobs = findBlobs(gray, this.prev, this.w, this.h, { roi, maxArea: n ? 120 : 400, maxSize: n ? 30 : 45 });
+    const blobs = findBlobs(gray, this.prev, this.w, this.h, { roi, maxArea: (n ? 120 : 400) * this.k * this.k, maxSize: (n ? 30 : 45) * this.k, minArea: 1 });
     let best = null, bd = Infinity;
     for (const b of blobs) {
       const d = Math.hypot(b.x - pred.x, b.y - pred.y);
