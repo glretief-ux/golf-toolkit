@@ -34,7 +34,7 @@ It works offline after the first load. Course search and elevation need a connec
 
 | Area | What you get |
 |---|---|
-| **Play** | Course search, live front, centre and back distances, hazard carries, auto hole switching, mark-a-pin for unmapped courses, plays-like distance (slope, temperature, wind, altitude), club suggestion, GPS shot measuring, 12-minute warm-up checklist |
+| **Play** | All South African courses on OpenStreetMap built in (search, near me, by province), worldwide course search, live front, centre and back distances, hazard carries, auto hole switching, mark-a-pin for unmapped courses, plays-like distance (slope, temperature, wind, altitude), club suggestion, GPS shot measuring, 12-minute warm-up checklist |
 | **Score** | 18-hole scorecard with strokes received, net score, Stableford, optional putts, fairways and greens per hole |
 | **Index** | WHS-style handicap index, round history, performance card (scoring average, putts, fairways, greens, up and down), differential trend, plain-language focus areas taken from your own numbers |
 | **Putt** | Simulated putt read from length, stimp and slope, with slope measured by the phone's motion sensors |
@@ -98,6 +98,10 @@ Course data © OpenStreetMap contributors (ODbL). Elevation from Open-Meteo. Pos
 In the Monitor tab, tap **Show a code** on one device and **Enter a code** on the other. Shots from either device appear on both. Use **Big screen** on the iPad to show the readout full screen. Pairing uses the free public PeerJS broker; after that the devices talk directly. Only shot numbers are sent, never video. If the connection drops, both sides reconnect and missed shots are sent. The first device to join owns the code; others are refused.
 
 The Monitor readout uses the DSEG7 seven-segment font (SIL Open Font License, see `vendor/dseg/LICENSE.txt`). A "How to use" guide is built into the Monitor tab.
+
+## South African courses
+
+`data/za` holds every golf course in South Africa that is on OpenStreetMap, rebuilt on the 1st of each month by a GitHub job. Names are checked against the [list of affiliated clubs published by SA Top 100 Courses](https://satop100courses.com/?p=9178). Courses that are not drawn hole by hole still get 9 or 18 holes: stand in the middle of a green, tap **Mark pin here**, and it is remembered. Better still, draw the course on [openstreetmap.org](https://www.openstreetmap.org) and it appears here for everyone after the next rebuild. Data © OpenStreetMap contributors, ODbL.
 
 ## Development
 

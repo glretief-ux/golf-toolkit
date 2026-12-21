@@ -165,11 +165,19 @@
 "holes": 18
 },
 {
-"name": "Royal Johannesburg",
+"name": "Royal Johannesburg East",
 "prov": "Gauteng",
 "holes": 18,
 "also": [
 "East Championship Course"
+]
+},
+{
+"name": "Royal Johannesburg West",
+"prov": "Gauteng",
+"holes": 18,
+"also": [
+"West Course"
 ]
 },
 {
@@ -653,7 +661,11 @@
 "prov": "Mpumalanga",
 "holes": 18,
 "near": [
-"Malelane"
+"Malelane",
+"Malalane"
+],
+"also": [
+"Championship Course"
 ]
 },
 {

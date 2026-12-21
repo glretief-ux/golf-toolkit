@@ -1,6 +1,6 @@
 // The built-in list of South African golf courses (data/za, made from OpenStreetMap by scripts/build-courses.mjs).
-import { parseOverpass } from './osm.js?v=20';
-import { haversine } from './core.js?v=20';
+import { parseOverpass } from './osm.js?v=21';
+import { haversine } from './core.js?v=21';
 
 const KIND = { h: 'hole', g: 'green', t: 'tee', b: 'bunker', w: 'water_hazard' };
 let listing = null;

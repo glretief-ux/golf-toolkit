@@ -1,10 +1,10 @@
-import * as g from './src/core.js?v=20';
-import { initMonitor } from './src/monitor.js?v=20';
-import { initRange } from './src/range.js?v=20';
-import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=20';
-import { loadCourses, findCourses, nearCourses, courseNote, openCourse, fillHoles } from './src/courses.js?v=20';
-import { CLUBS, cleanBackup } from './src/backup.js?v=20';
-import { keepAwake } from './src/wake.js?v=20';
+import * as g from './src/core.js?v=21';
+import { initMonitor } from './src/monitor.js?v=21';
+import { initRange } from './src/range.js?v=21';
+import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=21';
+import { loadCourses, findCourses, nearCourses, courseNote, openCourse, fillHoles } from './src/courses.js?v=21';
+import { CLUBS, cleanBackup } from './src/backup.js?v=21';
+import { keepAwake } from './src/wake.js?v=21';
 
 const $ = (id) => document.getElementById(id);
 
@@ -529,7 +529,7 @@ if (S.fx !== false) startFx();
 let tiltOn = false;
 async function startFx() {
   try {
-    const m = await import('./fx.bundle.js?v=20');
+    const m = await import('./fx.bundle.js?v=21');
     if (!tiltOn) { m.initTilt(); tiltOn = true; }
     fx = m.initFx();
   } catch { document.body.classList.add('fx-off'); }

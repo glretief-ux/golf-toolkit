@@ -113,7 +113,7 @@ for (const [d, c, o] of pairs) {
 const VAGUE = /^((east|west|north|south|blue|red|green|championship)\s*)*(golf )?(course|club)$/i;
 for (const o of kept) if (VAGUE.test(o.t.name || '')) {
   const host = o.club ? o : kept.find((q) => q !== o && q.club && km(q.c, o.c) < 2);
-  if (host) { o.t.name = /^golf /i.test(o.t.name) ? host.club.name : `${host.club.name} (${o.t.name})`; } else o.vague = true;
+  if (host) { o.t.name = /^golf /i.test(o.t.name) || (host === o && !/^blue/i.test(o.t.name)) ? host.club.name : `${host.club.name} (${o.t.name})`; } else o.vague = true;
 }
 for (const c of clubs) if (!c.done) {
   if (c.town) kept.push({ id: `x${key(c.name)}`, t: { name: c.name }, g: { type: 'Point', coordinates: c.town.c }, c: c.town.c, b: [...c.town.c, ...c.town.c], parts: [], club: c, approx: true, prov: feats.prov.find((p) => (p.t['name:en'] || p.t.name) === c.prov) });

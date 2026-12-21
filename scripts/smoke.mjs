@@ -30,6 +30,10 @@ for (const [size, viewport] of Object.entries({ phone: { width: 390, height: 844
       const over = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (over > 1) bad.push(`${size}, ${name}: ${t} is ${over}px too wide`);
     }
+    await pg.click('nav button[data-tab=play]'); await pg.fill('#courseQ', 'humewood'); await pg.click('#courseGo');
+    await pg.waitForSelector('#courseList .tap'); await pg.click('#courseList .tap'); await pg.waitForFunction(() => document.getElementById('holeTitle').textContent === 'Hole 1');
+    await pg.fill('#courseQ', 'carnarvon'); await pg.click('#courseGo'); await pg.waitForSelector('#courseList .tap'); await pg.click('#courseList .tap');
+    await pg.waitForFunction(() => /mark the green/.test(document.getElementById('holeSub').textContent));
     if ((await pg.textContent('#ver')).startsWith('Error')) bad.push(`${size}, ${name}: ${await pg.textContent('#ver')}`);
     await pg.context().close();
   }
