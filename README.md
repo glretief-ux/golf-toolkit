@@ -20,7 +20,7 @@ Paid golf apps and data services (Arccos, 18Birdies, Golfshot, GolfKit and other
 - **A dependency-free JavaScript library** (`src/core.js`, `src/flight.js`, `src/swing.js`) you can reuse.
 - **An MCP server** (`mcp/server.js`) so Claude and other agents can call the same maths.
 
-Course maps come from OpenStreetMap. Rounds and shots stay on the phone. The one exception is the optional device link, which sends shot numbers to your own second device.
+Course maps come from OpenStreetMap. Rounds and shots stay on the phone. The exceptions are optional: the device link sends shot numbers to your own second device, and the Apple Watch feature sends your position to your own server when you press.
 
 ## Install on iPhone
 
@@ -102,6 +102,18 @@ The Monitor readout uses the DSEG7 seven-segment font (SIL Open Font License, se
 ## South African courses
 
 `data/za` holds every golf course in South Africa that is on OpenStreetMap, rebuilt on the 1st of each month by a GitHub job. Names are checked against the [list of affiliated clubs published by SA Top 100 Courses](https://satop100courses.com/?p=9178). Courses that are not drawn hole by hole still get 9 or 18 holes: stand in the middle of a green, tap **Mark pin here**, and it is remembered. Better still, draw the course on [openstreetmap.org](https://www.openstreetmap.org) and it appears here for everyone after the next rebuild. Data © OpenStreetMap contributors, ODbL.
+
+## Apple Watch
+
+`watch/` is a small server for a free Cloudflare account. Three shortcuts on the watch send your position and get a sentence back:
+
+| Shortcut | Answer |
+|---|---|
+| **Golf** | "Hole 4, par 4. Front 132, centre 145, back 158. 7 iron." |
+| **Golf Shot** | "195 metres with Driver. 125 to go. 7 iron." |
+| **Golf Score** | "Hole 4: 5, bogey. Total 21, 3 over after 4." |
+
+Set it up from **Play, Apple Watch** in the app. The server stores your scores, shot lengths, marked greens and the position of your last ball under a random private key; anyone with your link could read them, so do not share it. It accepts at most 8 players.
 
 ## Development
 

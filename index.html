@@ -12,13 +12,13 @@
 <meta name="description" content="Golf GPS, scoring, handicap, putt reads, ball-flight tracking and swing analysis. Free, private, runs in your browser.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=24">
 <title>Golf Toolkit</title>
 <script>addEventListener('error',function(e){var v=document.getElementById('ver');if(v)v.textContent='Error: '+(e.message||'script')+' '+(e.lineno||'')},true);addEventListener('unhandledrejection',function(e){var v=document.getElementById('ver');if(v)v.textContent='Error: '+(e.reason&&e.reason.message||e.reason)})</script>
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f8a4c"/><path d="M15 29V9l12 5.2L15 19.5" fill="#fff"/><path d="M15 9v20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="17" cy="30.4" rx="8.5" ry="2.6" fill="#0e3b2a" opacity=".55"/><circle cx="24.5" cy="29.4" r="2.1" fill="#fff"/></svg><h1>Golf Toolkit<small id="ver">Play · Score · Practise · v22</small></h1></div>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f8a4c"/><path d="M15 29V9l12 5.2L15 19.5" fill="#fff"/><path d="M15 9v20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="17" cy="30.4" rx="8.5" ry="2.6" fill="#0e3b2a" opacity=".55"/><circle cx="24.5" cy="29.4" r="2.1" fill="#fff"/></svg><h1>Golf Toolkit<small id="ver">Play · Score · Practise · v24</small></h1></div>
   <div class="row" style="margin:0"><button id="fxBtn" class="chip" aria-label="Toggle 3D effects">3D</button><button id="unitBtn" class="chip" aria-label="Switch units">m</button></div>
 </header>
 
@@ -83,6 +83,58 @@
       <div id="shotResult" class="muted">Stand at the ball, tap Ball is here, hit, walk to it, tap Measure.</div>
     </div>
 
+    <details class="card guide" id="watchCard">
+      <summary>Apple Watch</summary>
+      <p>Press once and your watch says how far it is to the green. It can also measure your shots and keep your score.</p>
+      <div id="waOff">
+        <h4>Step 1. Start your watch server (once, free)</h4>
+        <ol>
+          <li>Open <a href="https://dash.cloudflare.com/?to=/:account/workers-and-pages" target="_blank" rel="noopener">Cloudflare, Workers &amp; Pages</a> and tap <b>Create</b>.</li>
+          <li>Choose to import a Git repository and pick <b>golf-toolkit</b>. If it is not in the list, give Cloudflare access to it on GitHub.</li>
+          <li>Project name: <b>golf-watch</b>.</li>
+          <li>Root directory (or Path, under advanced settings): <b>watch</b>. Leave the build command empty.</li>
+          <li>Tap <b>Deploy</b>. When it is ready, copy the address. It ends in <b>workers.dev</b>.</li>
+        </ol>
+        <h4>Step 2. Connect</h4>
+        <div class="row"><input id="waUrl" type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="golf-watch.name.workers.dev" aria-label="Server address or watch link"><button id="waGo" class="btn primary">Connect</button></div>
+      </div>
+      <div id="waOn" hidden>
+        <p id="waLast"></p>
+        <div class="row"><button id="waSync" class="btn primary">Get from watch</button></div>
+        <div id="waShots"></div>
+        <div id="waRounds"></div>
+        <details class="more"><summary>Make the shortcuts on your iPhone</summary>
+          <div id="waLinks"></div>
+          <p>Copy the Golf link, then follow these steps. Golf is the one you will use most.</p>
+          <ol>
+            <li>Open <b>Shortcuts</b>, tap <b>+</b> and name it <b>Golf</b>.</li>
+            <li>Add the action <b>Get Current Location</b>.</li>
+            <li>Add <b>Get Contents of URL</b>. Paste the Golf link into it.</li>
+            <li>In the link, double-tap <b>LAT</b> and choose the variable <b>Current Location</b>. Tap the blue bubble and choose <b>Latitude</b>.</li>
+            <li>Do the same with <b>LON</b>, and choose <b>Longitude</b>.</li>
+            <li>Add <b>Show Result</b>. To hear it too, add <b>Speak Text</b> before it.</li>
+            <li>Tap the <b>i</b> and turn on <b>Show on Apple Watch</b>.</li>
+          </ol>
+          <p>For <b>Golf Shot</b>, duplicate Golf, rename it and change the word <b>/go</b> in the link to <b>/shot</b>.</p>
+          <p>For <b>Golf Score</b>, duplicate Golf, rename it and change <b>/go</b> to <b>/score</b>. Put <b>Ask for Input</b> (type: Number) at the top. Add <b>&amp;n=</b> to the end of the link, followed by the variable <b>Ask for Input</b>.</p>
+          <h4>Put it on the Action button</h4>
+          <p>On the watch: <b>Settings, Action Button, Action, Shortcut</b>, then choose <b>Golf</b>. Put Golf Shot and Golf Score on your watch face as complications.</p>
+        </details>
+        <details class="more"><summary>How to use it on the course</summary>
+          <ul>
+            <li><b>Golf</b>, any time: the hole, the distance to the front, centre and back of the green, and a club.</li>
+            <li><b>Golf Shot</b>, once at every ball before you hit: it measures your last shot and says what is left.</li>
+            <li><b>Golf Score</b>, while you stand on the green: type your score. The watch moves on to the next hole.</li>
+            <li>Wrong score? Enter it again before you leave the green.</li>
+            <li>On a course without a map, Golf Score also remembers where the green is. From then on you get distances there too.</li>
+            <li>The watch needs a signal, from your iPhone nearby or its own mobile plan.</li>
+            <li>Clubs start from typical distances. Save shots to your Bag and they become your own.</li>
+          </ul>
+        </details>
+        <div class="row"><button id="waOther" class="btn">Copy link for my other device</button><button id="waForget" class="btn">Disconnect</button></div>
+      </div>
+      <p id="waStatus" class="result" role="status"></p>
+    </details>
     <div class="card">
       <details class="more"><summary>Pre-round warm-up (12 minutes)</summary>
         <div id="warmList" class="checks"></div>
@@ -365,6 +417,6 @@
   <button data-tab="range">Driving <br>range</button>
   <button data-tab="monitor">Monitor</button>
 </nav>
-<script type="module" src="app.js?v=22"></script>
+<script type="module" src="app.js?v=24"></script>
 </body>
 </html>

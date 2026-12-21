@@ -1,5 +1,5 @@
 // Free course data from OpenStreetMap (Nominatim + Overpass). Data is ODbL, credit OpenStreetMap contributors.
-import { centroid, haversine, pointInPolygon } from './core.js?v=22';
+import { centroid, haversine, pointInPolygon } from './core.js?v=24';
 
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 const OSM_API = 'https://api.openstreetmap.org/api/0.6/map.json';
@@ -123,15 +123,24 @@ export function parseOverpass(json) {
   return { holes, greens, tees, hazards };
 }
 
-// Which hole is the player on? Nearest hole centre-line vertex.
+// Metres from a point to a hole's line (tee to green), measured to the whole line and not only its corners.
+export function toHoleLine(pos, line) {
+  if (!line.length) return Infinity;
+  const kx = 111320 * Math.cos((pos.lat * Math.PI) / 180), ky = 110950;
+  const P = line.map((p) => [(p.lon - pos.lon) * kx, (p.lat - pos.lat) * ky]);
+  let best = Math.hypot(...P[0]);
+  for (let i = 1; i < P.length; i++) {
+    const [ax, ay] = P[i - 1], dx = P[i][0] - ax, dy = P[i][1] - ay, l2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2));
+    best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return best;
+}
+
+// Which hole is the player on? The hole whose line is closest.
 export function nearestHole(course, pos) {
   let best = null, bd = Infinity;
-  for (const h of course.holes) {
-    for (const p of h.line) {
-      const d = haversine(pos, p);
-      if (d < bd) { bd = d; best = h; }
-    }
-  }
+  for (const h of course.holes) { const d = toHoleLine(pos, h.line); if (d < bd) { bd = d; best = h; } }
   return best;
 }
 

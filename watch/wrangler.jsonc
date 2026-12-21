@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "golf-watch",
+  "main": "worker.js",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "vars": { "DATA": "https://glretief-ux.github.io/golf-toolkit/data/za" },
+  "durable_objects": { "bindings": [{ "name": "PLAYERS", "class_name": "Player" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Player"] }]
+}

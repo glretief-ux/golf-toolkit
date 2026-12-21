@@ -1,10 +1,11 @@
-import * as g from './src/core.js?v=22';
-import { initMonitor } from './src/monitor.js?v=22';
-import { initRange } from './src/range.js?v=22';
-import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=22';
-import { loadCourses, findCourses, nearCourses, courseNote, openCourse, fillHoles } from './src/courses.js?v=22';
-import { CLUBS, cleanBackup } from './src/backup.js?v=22';
-import { keepAwake } from './src/wake.js?v=22';
+import * as g from './src/core.js?v=24';
+import { initMonitor } from './src/monitor.js?v=24';
+import { initRange } from './src/range.js?v=24';
+import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=24';
+import { loadCourses, findCourses, nearCourses, courseNote, openCourse, fillHoles } from './src/courses.js?v=24';
+import { CLUBS, cleanBackup } from './src/backup.js?v=24';
+import { initWatch } from './src/watch.js?v=24';
+import { keepAwake } from './src/wake.js?v=24';
 
 const $ = (id) => document.getElementById(id);
 
@@ -109,14 +110,16 @@ $('provSel').addEventListener('change', async () => {
 });
 $('courseQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('courseGo').click(); });
 
+let watch = null;
 function useCourse(got, name) {
   course = got; course.name = name;
   $('courseList').innerHTML = ''; $('provBox').hidden = true;
   holeIdx = 0; autoHold = null; keepCourse(true); showCourse(); prefillCard(); renderHole();
+  watch?.sync();
 }
 async function loadLocal(c) {
   cs(`Loading ${c.name}…`);
-  try { const got = await openCourse(c); useCourse(got, c.name); } catch { cs('That course map could not load. Check your connection and tap it again.'); }
+  try { const got = await openCourse(c); got.id = c.id; useCourse(got, c.name); } catch { cs('That course map could not load. Check your connection and tap it again.'); }
 }
 let loadingCourse = false;
 async function loadCourse(r) {
@@ -481,7 +484,7 @@ $('recGo').addEventListener('click', () => {
 });
 const bk = (t, bad) => { $('backupOut').textContent = t; $('backupOut').className = 'result' + (bad ? ' bad' : ''); };
 $('exportBtn').addEventListener('click', async () => {
-  const file = new File([JSON.stringify(S)], `golf-toolkit-backup-${today()}.json`, { type: 'application/json' });
+  const file = new File([JSON.stringify({ ...S, watch: undefined })], `golf-toolkit-backup-${today()}.json`, { type: 'application/json' });
   try {
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); bk('Backup saved.'); return; }
   } catch (e) { if (e.name === 'AbortError') return; }
@@ -500,7 +503,7 @@ $('importFile').addEventListener('change', async (e) => {
 });
 $('importGo').addEventListener('click', () => {
   if (!incoming) return;
-  try { localStorage.setItem('gt', JSON.stringify({ ...incoming, range: S.range, fx: S.fx })); } catch { bk('There is not enough storage space for that backup.', true); return; }
+  try { localStorage.setItem('gt', JSON.stringify({ ...incoming, range: S.range, fx: S.fx, watch: S.watch })); } catch { bk('There is not enough storage space for that backup.', true); return; }
   location.reload();
 });
 
@@ -517,9 +520,19 @@ fillClubSelects();
   if (most) $('dClub').value = most[0];
 }
 renderAll(); renderWarm();
+watch = initWatch({ S, store, fmt, unit, esc, ownBag: () => g.bagFromShots(byClub()), getCourse: () => course, onGreens: renderHole,
+  onShots: (list) => { S.shots.push(...list); renderBag(); },
+  // puts the scores from the watch on the scorecard, with the right pars
+  onRound: async (r, b) => {
+    if (S.card?.some((h) => h.gross != null) && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Replace the card?'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'To scorecard'; }, 3500); return; }
+    if (course?.name !== r.name) { try { const c = (await loadCourses()).find((x) => x.id === r.id); if (c) { const got = await openCourse(c); got.id = c.id; useCourse(got, c.name); } } catch { /* offline: keep the pars on the card */ } }
+    ensureCard(); emptyCard();
+    Object.entries(r.scores).forEach(([ref, n]) => { if (S.card[ref - 1]) S.card[ref - 1].gross = n; });
+    store.save(); renderCard(); document.querySelector('nav button[data-tab="score"]').click();
+  } });
 const monitor = initMonitor({ S, store, fmt, unit, toM, CLUBS });
 const range = initRange({ S, store, fmt, unit, toM, CLUBS, renderBag, onShot: (f, club) => monitor.addCameraShot(f, club) });
-$('unitBtn').addEventListener('click', () => { document.querySelectorAll('.rgUnit').forEach((e) => { e.textContent = unit(); }); $('rgDist').value = Math.round(S.units === 'yd' ? (S.range.dist || 5) * 1.09361 : (S.range.dist || 5)); });
+$('unitBtn').addEventListener('click', () => { watch.paint(); watch.sync(); document.querySelectorAll('.rgUnit').forEach((e) => { e.textContent = unit(); }); $('rgDist').value = Math.round(S.units === 'yd' ? (S.range.dist || 5) * 1.09361 : (S.range.dist || 5)); });
 
 /* ---------- 3D effects (three.js, optional) ---------- */
 let fx = null;
@@ -529,7 +542,7 @@ if (S.fx !== false) startFx();
 let tiltOn = false;
 async function startFx() {
   try {
-    const m = await import('./fx.bundle.js?v=22');
+    const m = await import('./fx.bundle.js?v=24');
     if (!tiltOn) { m.initTilt(); tiltOn = true; }
     fx = m.initFx();
   } catch { document.body.classList.add('fx-off'); }
