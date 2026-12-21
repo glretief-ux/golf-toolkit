@@ -1,9 +1,9 @@
-import * as g from './src/core.js?v=18';
-import { initMonitor } from './src/monitor.js?v=18';
-import { initRange } from './src/range.js?v=18';
-import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=18';
-import { CLUBS, cleanBackup } from './src/backup.js?v=18';
-import { keepAwake } from './src/wake.js?v=18';
+import * as g from './src/core.js?v=19';
+import { initMonitor } from './src/monitor.js?v=19';
+import { initRange } from './src/range.js?v=19';
+import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=19';
+import { CLUBS, cleanBackup } from './src/backup.js?v=19';
+import { keepAwake } from './src/wake.js?v=19';
 
 const $ = (id) => document.getElementById(id);
 
@@ -67,21 +67,24 @@ $('courseGo').addEventListener('click', async () => {
       d.addEventListener('click', () => loadCourse(r));
       $('courseList').appendChild(d);
     });
-  } catch (e) { $('courseStatus').textContent = 'Search failed: ' + e.message; }
+  } catch { $('courseStatus').textContent = navigator.onLine === false ? 'You are offline. Connect to search.' : 'The course search is not answering. Try again in a minute.'; }
 });
 $('courseQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('courseGo').click(); });
 
+let loadingCourse = false;
 async function loadCourse(r) {
-  $('courseStatus').textContent = 'Loading holes and greens…';
+  if (loadingCourse) return;
+  loadingCourse = true;
+  $('courseStatus').textContent = `Loading ${r.name}. The free map servers can take up to half a minute…`;
   try {
-    course = await fetchCourseFeatures({ lat: r.lat, lon: r.lon });
-    course.name = r.name;
+    const got = await fetchCourseFeatures({ lat: r.lat, lon: r.lon, box: r.box });
+    if (!got.holes.length) { $('courseStatus').textContent = `${r.name} has no hole map on OpenStreetMap yet. Try another result, or use Mark pin.`; return; }
+    course = got; course.name = r.name;
     $('courseList').innerHTML = '';
-    if (!course.holes.length) { course = null; $('courseStatus').textContent = 'This course has no hole map on OpenStreetMap yet. Use Mark pin.'; return; }
     holeIdx = 0; autoHold = null; keepCourse(true); showCourse();
     prefillCard();
     renderHole();
-  } catch (e) { $('courseStatus').textContent = 'Could not load map: ' + e.message; }
+  } catch { $('courseStatus').textContent = navigator.onLine === false ? 'You are offline. Connect to load a course.' : 'All the free map servers are busy right now. Wait a minute, then tap the course again.'; } finally { loadingCourse = false; }
 }
 // The loaded course is kept on the phone, so it survives a reload or a lost signal in the middle of a round.
 function keepCourse(whole) {
@@ -477,7 +480,7 @@ if (S.fx !== false) startFx();
 let tiltOn = false;
 async function startFx() {
   try {
-    const m = await import('./fx.bundle.js?v=18');
+    const m = await import('./fx.bundle.js?v=19');
     if (!tiltOn) { m.initTilt(); tiltOn = true; }
     fx = m.initFx();
   } catch { document.body.classList.add('fx-off'); }
