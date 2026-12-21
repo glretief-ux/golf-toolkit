@@ -408,9 +408,17 @@ async function startFx() {
 }
 // The browser can take the 3D icons' graphics context away (for example while the camera or pose model runs). Rebuild them.
 addEventListener('fx-rebuild', () => { fx?.dispose(); fx = null; if (S.fx !== false) setTimeout(startFx, 300); });
+function paintFxBtn() {
+  const off = S.fx === false, b = $('fxBtn');
+  b.textContent = off ? '2D' : '3D';
+  b.setAttribute('aria-pressed', String(!off));
+  b.title = off ? 'Flat icons. Tap for 3D icons' : '3D icons. Tap for flat icons';
+  b.style.opacity = off ? '.6' : '1';
+}
+paintFxBtn();
 $('fxBtn').addEventListener('click', async () => {
-  S.fx = S.fx === false; store.save();
-  if (S.fx === false) { fx?.setEnabled(false); document.body.classList.add('fx-off'); }
+  S.fx = S.fx === false; store.save(); paintFxBtn();
+  if (S.fx === false) { fx?.setEnabled(false); document.body.classList.add('fx-off'); document.body.classList.remove('fx-live'); }
   else if (fx) fx.setEnabled(true); else startFx();
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
