@@ -1,0 +1,35 @@
+name: South African courses
+# Rebuilds data/za from OpenStreetMap: on the 1st of each month, by hand, or when the script changes.
+on:
+  schedule:
+    - cron: '23 3 1 * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/build-courses.mjs, .github/workflows/courses.yml]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+      - name: Download the South Africa map
+        run: curl -fsSL --retry 5 --retry-delay 20 -o za.osm.pbf https://download.geofabrik.de/africa/south-africa-latest.osm.pbf
+      - name: Pick out golf, water, places and provinces
+        run: |
+          osmium tags-filter za.osm.pbf nwr/leisure=golf_course nwr/golf nwr/club=golf nwr/sport=golf wr/natural=water n/place=city,town,village,suburb,hamlet r/admin_level=4 -o small.osm.pbf
+          osmium export small.osm.pbf -f geojsonseq --add-unique-id=type_id -o courses.geojsonseq
+          rm za.osm.pbf
+      - run: node scripts/build-courses.mjs courses.geojsonseq
+      - name: Save the result
+        run: |
+          rm -f small.osm.pbf courses.geojsonseq
+          git add data/za
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Update South African golf courses from OpenStreetMap"
+          git pull -q --rebase && git push
