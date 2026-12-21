@@ -37,6 +37,7 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag }) {
   $('rgModeBall').addEventListener('click', () => setMode('ball'));
   $('rgModeSwing').addEventListener('click', () => setMode('swing'));
   setMode(R.set.mode);
+  document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => { if (b.dataset.tab !== 'range') stopCamera(); }));
 
   /* ---------- camera ---------- */
   let stream = null, vid = $('rgVideo'), proc = document.createElement('canvas'), pctx = null;
@@ -57,7 +58,7 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag }) {
     procW = Math.min(PROC_W, vid.videoWidth); procH = Math.round(procW * vid.videoHeight / vid.videoWidth);
     proc.width = procW; proc.height = procH; pctx = proc.getContext('2d', { willReadFrequently: true });
     ov.width = procW; ov.height = procH; gray = new Uint8Array(procW * procH);
-    $('rgCamBox').hidden = false;
+    $('rgCamBox').hidden = false; $('rgOff').hidden = false;
     $('rgCamBox').scrollIntoView({ block: 'center', behavior: 'smooth' });
     $('rgInfo').textContent = `Camera ${vid.videoWidth}×${vid.videoHeight} at about ${Math.round(R.fps)} fps`;
     return true;
@@ -65,7 +66,7 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag }) {
   function stopCamera() {
     loopOn = false;
     if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
-    vid.srcObject = null; $('rgCamBox').hidden = true; tracker = null; ball = null;
+    vid.srcObject = null; $('rgCamBox').hidden = true; $('rgOff').hidden = true; $('rgArm').disabled = true; tracker = null; ball = null;
   }
 
   function grab() {
@@ -87,6 +88,7 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag }) {
     if (msg) { octx.fillStyle = '#000a'; octx.fillRect(0, 0, procW, 34); octx.fillStyle = '#fff'; octx.font = '20px -apple-system,sans-serif'; octx.fillText(msg, 10, 24); }
   }
 
+  $('rgOff').addEventListener('click', () => { stopCamera(); status('Camera off. Press Open camera to start again.'); });
   $('rgOpen').addEventListener('click', async () => {
     if (!(await startCamera())) return;
     status('Tap the ball in the picture.');
