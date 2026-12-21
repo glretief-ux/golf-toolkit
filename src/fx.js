@@ -176,7 +176,7 @@ export function initFx() {
   }, { passive: true });
 
   // ----- loop (30 fps, paused when hidden) -----
-  let enabled = true, last = 0, running = true, active = 'play';
+  let beat = 0, enabled = true, last = 0, running = true, active = 'play';
   const timer = new THREE.Timer();
   function frame(t) {
     if (!running || disposed) return;
@@ -209,6 +209,23 @@ export function initFx() {
     geo.attributes.position.needsUpdate = true;
     geo.attributes.color.needsUpdate = true;
     renderer.render(scene, camera);
+    if (enabled && (++beat % 45 === 1)) {
+      // check that the icons really were drawn (readPixels right after render is valid); otherwise show the flat icons
+      let ok = false;
+      try {
+        const gl = renderer.getContext();
+        if (!gl.isContextLost()) {
+          const pr = renderer.getPixelRatio(), buf = new Uint8Array(4 * 24 * 24);
+          for (const s of slots) {
+            const r = s.btn.getBoundingClientRect();
+            gl.readPixels(Math.max(0, Math.round((r.left + r.width / 2 - 12) * pr)), Math.max(0, Math.round((H - (r.top + 28) - 12) * pr)), 24, 24, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+            for (let i = 3; i < buf.length; i += 4) if (buf[i] > 0) { ok = true; break; }
+            if (ok) break;
+          }
+        }
+      } catch { ok = false; }
+      document.body.classList.toggle('fx-live', ok);
+    }
   }
   document.addEventListener('visibilitychange', () => {
     running = document.visibilityState === 'visible';
@@ -217,9 +234,9 @@ export function initFx() {
   requestAnimationFrame(frame);
 
   return {
-    setEnabled(v) { enabled = v; canvas.style.display = v ? '' : 'none'; document.body.classList.toggle('fx-off', !v); if (v) layout(); },
+    setEnabled(v) { enabled = v; if (!v) document.body.classList.remove('fx-live'); canvas.style.display = v ? '' : 'none'; document.body.classList.toggle('fx-off', !v); if (v) layout(); },
     burst,
-    dispose() { disposed = true; running = false; canvas.remove(); try { renderer.dispose(); } catch { /* ignore */ } },
+    dispose() { disposed = true; document.body.classList.remove('fx-live'); running = false; canvas.remove(); try { renderer.dispose(); } catch { /* ignore */ } },
   };
 }
 
