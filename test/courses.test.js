@@ -39,5 +39,5 @@ test('courses without a map get holes to mark, and nothing trips over them', () 
   const c = fillHoles({ holes: [], greens: [], tees: [], hazards: [{ type: 'bunker', polygon: [{ lat: 0, lon: 0 }] }] }, 9);
   assert.equal(c.holes.length, 9);
   assert.equal(nearestHole(c, { lat: 0, lon: 0 }), null); assert.deepEqual(hazardsNear(c, c.holes[0]), []);
-  assert.equal(courseNote({ holes: 0 }), 'No hole map yet, mark the greens');
+  assert.equal(courseNote({ holes: 0 }), 'No hole map yet');
 });

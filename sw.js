@@ -1,4 +1,4 @@
-const CACHE = 'golf-toolkit-v21';
+const CACHE = 'golf-toolkit-v22';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'src/core.js', 'src/osm.js', 'src/courses.js', 'data/za/index.json', 'src/flight.js', 'src/tracker.js', 'src/swing.js', 'src/range.js', 'src/monitor.js', 'src/wake.js', 'src/backup.js', 'vendor/mediapipe/vision_bundle.mjs', 'fx.bundle.js', 'link.bundle.js', 'vendor/dseg/DSEG7Classic-Bold.woff2', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 // Other apps on the same github.io address share this cache storage, so only old Golf Toolkit shells are removed.

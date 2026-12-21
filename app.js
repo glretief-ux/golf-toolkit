@@ -1,10 +1,10 @@
-import * as g from './src/core.js?v=21';
-import { initMonitor } from './src/monitor.js?v=21';
-import { initRange } from './src/range.js?v=21';
-import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=21';
-import { loadCourses, findCourses, nearCourses, courseNote, openCourse, fillHoles } from './src/courses.js?v=21';
-import { CLUBS, cleanBackup } from './src/backup.js?v=21';
-import { keepAwake } from './src/wake.js?v=21';
+import * as g from './src/core.js?v=22';
+import { initMonitor } from './src/monitor.js?v=22';
+import { initRange } from './src/range.js?v=22';
+import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=22';
+import { loadCourses, findCourses, nearCourses, courseNote, openCourse, fillHoles } from './src/courses.js?v=22';
+import { CLUBS, cleanBackup } from './src/backup.js?v=22';
+import { keepAwake } from './src/wake.js?v=22';
 
 const $ = (id) => document.getElementById(id);
 
@@ -59,8 +59,8 @@ function courseRow(title, side, run) {
   d.innerHTML = `<b>${esc(title)}</b><span class="muted">${side.map(esc).join('<br>')}</span>`;
   d.addEventListener('click', run); $('courseList').appendChild(d);
 }
-function showLocal(list, far) {
-  list.forEach((c) => courseRow(c.name + (c.maybe ? ` (possibly ${c.maybe})` : ''), [far ? `${(c.dist / 1000).toFixed(c.dist < 10000 ? 1 : 0)} km away, ${c.town || c.prov}` : [c.town, c.prov].filter(Boolean).join(', '), courseNote(c)], () => loadLocal(c)));
+function showLocal(list, far, inProv) {
+  list.forEach((c) => courseRow(c.name + (c.maybe ? ` (possibly ${c.maybe})` : ''), [far ? `${(c.dist / 1000).toFixed(c.dist < 10000 ? 1 : 0)} km away, ${c.town || c.prov}` : (inProv ? [c.town] : [c.town, c.prov]).filter(Boolean).join(', '), courseNote(c)], () => loadLocal(c)));
 }
 let searchNo = 0;
 $('courseGo').addEventListener('click', async () => {
@@ -105,7 +105,7 @@ $('courseAll').addEventListener('click', async () => {
 $('provSel').addEventListener('change', async () => {
   $('courseList').innerHTML = ''; if (!$('provSel').value) return;
   const list = (await loadCourses()).filter((c) => c.prov === $('provSel').value);
-  showLocal(list); cs(`${list.length} courses, ${list.filter((c) => c.holes >= 9).length} with a full hole map.`);
+  showLocal(list, false, true); cs(`${list.length} courses, ${list.filter((c) => c.holes >= 9).length} with a full hole map.`);
 });
 $('courseQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('courseGo').click(); });
 
@@ -529,7 +529,7 @@ if (S.fx !== false) startFx();
 let tiltOn = false;
 async function startFx() {
   try {
-    const m = await import('./fx.bundle.js?v=21');
+    const m = await import('./fx.bundle.js?v=22');
     if (!tiltOn) { m.initTilt(); tiltOn = true; }
     fx = m.initFx();
   } catch { document.body.classList.add('fx-off'); }

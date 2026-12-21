@@ -1,6 +1,6 @@
 // The built-in list of South African golf courses (data/za, made from OpenStreetMap by scripts/build-courses.mjs).
-import { parseOverpass } from './osm.js?v=21';
-import { haversine } from './core.js?v=21';
+import { parseOverpass } from './osm.js?v=22';
+import { haversine } from './core.js?v=22';
 
 const KIND = { h: 'hole', g: 'green', t: 'tee', b: 'bunker', w: 'water_hazard' };
 let listing = null;
@@ -22,12 +22,12 @@ export function findCourses(all, query, max = 40) {
   }).filter(Boolean).sort((a, b) => b.s - a.s || a.c.name.localeCompare(b.c.name)).slice(0, max).map((x) => x.c);
 }
 export function nearCourses(all, pos, max = 15) {
-  return all.map((c) => ({ ...c, dist: haversine(pos, c) })).sort((a, b) => a.dist - b.dist).slice(0, max);
+  return all.filter((c) => !c.approx).map((c) => ({ ...c, dist: haversine(pos, c) })).sort((a, b) => a.dist - b.dist).slice(0, max);
 }
 export function courseNote(c) {
   const of = Math.max(c.of || 0, c.holes);
-  if (c.approx) return 'Not on the map yet, town only';
-  if (!c.holes) return 'No hole map yet, mark the greens';
+  if (c.approx) return 'Not on the map yet';
+  if (!c.holes) return 'No hole map yet';
   return c.holes >= 9 ? `${c.holes} holes mapped` : `${c.holes} of ${of > c.holes ? of : 18} holes mapped`;
 }
 
