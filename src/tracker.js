@@ -61,6 +61,35 @@ export function findBlobs(cur, prev, w, h, { thr = 26, minArea = 1, maxArea = 50
   return blobs;
 }
 
+// Remembers what the ball looked like, so the next one can be recognised in about the same place.
+export function ballLook(gray, w, h, ball) {
+  const k = w / 640, r = Math.max(4, Math.round(7 * k));
+  const peak = boxMax(gray, w, h, ball.u, ball.v, r);
+  return { peak, contrast: peak - boxMean(gray, w, h, ball.u, ball.v, Math.round(r * 2)) };
+}
+
+// Looks for a resting ball near the old spot. Returns its centre {u, v}, or null when there is none.
+export function findRestingBall(gray, w, h, near, look, reach = 26) {
+  const k = w / 640, R = Math.round(reach * k);
+  const x0 = Math.max(0, Math.round(near.u) - R), x1 = Math.min(w - 1, Math.round(near.u) + R);
+  const y0 = Math.max(0, Math.round(near.v) - R), y1 = Math.min(h - 1, Math.round(near.v) + R);
+  const cut = look.peak - Math.max(12, look.contrast * 0.4);
+  let best = null, bd = Infinity;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if (gray[y * w + x] < cut) continue;
+    const d = Math.hypot(x - near.u, y - near.v);
+    if (d < bd) { bd = d; best = { x, y }; }
+  }
+  if (!best) return null;
+  let su = 0, sv = 0, n = 0; const r = Math.round(12 * k);
+  for (let y = Math.max(0, best.y - r); y <= Math.min(h - 1, best.y + r); y++) for (let x = Math.max(0, best.x - r); x <= Math.min(w - 1, best.x + r); x++) {
+    if (gray[y * w + x] >= cut) { su += x; sv += y; n++; }
+  }
+  if (n > 0.6 * (2 * r + 1) ** 2) return null; // a large bright area (a shoe, a towel), not a ball
+  const hit = { u: su / n, v: sv / n }, now = ballLook(gray, w, h, hit);
+  return now.contrast > look.contrast * 0.55 ? hit : null;
+}
+
 // Watches the resting ball, notices when it leaves, then follows it frame by frame.
 export class ShotTracker {
   constructor({ w, h, ball, fps = 60, maxSeconds = 7 }) {

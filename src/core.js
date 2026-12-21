@@ -29,8 +29,13 @@ export function handicapIndex(differentials) {
   return Math.min(54, round1(avg + adj));
 }
 
-export function courseHandicap({ index, slope, courseRating, par }) {
-  return Math.round(index * (slope / 113) + (courseRating - par));
+// The full value before rounding. The playing handicap is worked out from this one (WHS rule 6.2).
+export function courseHandicapExact({ index, slope, courseRating, par }) {
+  return index * (slope / 113) + (courseRating - par);
+}
+
+export function courseHandicap(tee) {
+  return Math.round(courseHandicapExact(tee));
 }
 
 export function playingHandicap(courseHcp, allowance = 0.95) {
@@ -60,8 +65,10 @@ export function adjustedHoleScore({ gross, par, strokes }) {
   return Math.min(gross, par + 2 + strokes);
 }
 
-export function scoreRound({ holes, playingHcp }) {
+// Net and Stableford use the playing handicap. The adjusted score for a differential uses the course handicap (WHS rule 3.1b).
+export function scoreRound({ holes, playingHcp, courseHcp = playingHcp }) {
   // holes: [{par, si, gross}]
+  const cap = strokesPerHole(courseHcp, holes.map((h) => h.si));
   const sp = strokesPerHole(playingHcp, holes.map((h) => h.si));
   let gross = 0, net = 0, points = 0, adjusted = 0, played = 0;
   const rows = holes.map((h, i) => {
@@ -72,7 +79,7 @@ export function scoreRound({ holes, playingHcp }) {
     net += n;
     const p = stablefordPoints({ gross: h.gross, par: h.par, strokes: sp[i] });
     points += p;
-    adjusted += adjustedHoleScore({ gross: h.gross, par: h.par, strokes: sp[i] });
+    adjusted += adjustedHoleScore({ gross: h.gross, par: h.par, strokes: cap[i] });
     return { ...h, strokes: sp[i], net: n, points: p };
   });
   return { rows, played, gross, net, stableford: points, adjustedGross: adjusted };

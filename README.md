@@ -16,11 +16,11 @@
 
 Paid golf apps and data services (Arccos, 18Birdies, Golfshot, GolfKit and others) charge a yearly subscription or bill per call. Golf Toolkit covers the parts that can be built honestly from free data and your phone's own sensors: no account, no key, no server.
 
-- **A home-screen web app** for iPhone with seven tools in a six-tab bar.
+- **A home-screen web app** for iPhone with seven tabs.
 - **A dependency-free JavaScript library** (`src/core.js`, `src/flight.js`, `src/swing.js`) you can reuse.
 - **An MCP server** (`mcp/server.js`) so Claude and other agents can call the same maths.
 
-Course maps come from OpenStreetMap. Nothing is uploaded; rounds and shots stay on the phone.
+Course maps come from OpenStreetMap. Rounds and shots stay on the phone. The one exception is the optional device link, which sends shot numbers to your own second device.
 
 ## Install on iPhone
 
@@ -41,6 +41,7 @@ It works offline after the first load. Course search and elevation need a connec
 | **Bag** | Average and spread by club, shot dispersion chart, club for a distance |
 | **Driving range** | Camera ball tracking with a physics fit (speed, launch, start line, curve, carry, apex), and camera swing analysis (tempo, turn, sway, posture, score, tips) |
 | **Monitor** | Launch-monitor style readout: carry and total, launch direction, swing and ball speed, smash factor, launch angle, apex, spin. Fed by the Driving range camera or typed in from a radar unit, with a session list, averages and a dispersion plot. Unmeasured values are marked EST |
+| **Backup** | Save all rounds and shots to a file and restore them on another device |
 | **MCP** | 13 tools for agents |
 
 ### How it compares
@@ -94,6 +95,17 @@ Project layout: `app.js` and `index.html` are the UI, `src/` holds the pure logi
 Course data © OpenStreetMap contributors (ODbL). Elevation from Open-Meteo. Pose model and runtime from Google MediaPipe (Apache 2.0). Golf Toolkit is MIT licensed and not affiliated with any app named above.
 
 ### Linking two devices
-In the Monitor tab, tap **Show a code** on one device and **Enter a code** on the other. Shots from either device appear on both. Use **Big screen** on the iPad to show the readout full screen. Pairing uses the free public PeerJS broker; after that the devices talk directly. Only shot numbers are sent, never video.
+In the Monitor tab, tap **Show a code** on one device and **Enter a code** on the other. Shots from either device appear on both. Use **Big screen** on the iPad to show the readout full screen. Pairing uses the free public PeerJS broker; after that the devices talk directly. Only shot numbers are sent, never video. If the connection drops, both sides reconnect and missed shots are sent. The first device to join owns the code; others are refused.
 
 The Monitor readout uses the DSEG7 seven-segment font (SIL Open Font License, see `vendor/dseg/LICENSE.txt`). A "How to use" guide is built into the Monitor tab.
+
+## Development
+
+```
+npm test           # unit tests
+npm run smoke      # opens every tab in a real browser (needs playwright)
+npm run build:fx && npm run build:link
+npm run release    # raises the version everywhere, so phones never mix old and new files
+```
+
+Run `npm run release` before every push that changes the app. A test fails if the version numbers do not match.

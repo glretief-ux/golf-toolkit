@@ -12,13 +12,13 @@
 <meta name="description" content="Golf GPS, scoring, handicap, putt reads, ball-flight tracking and swing analysis. Free, private, runs in your browser.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 <title>Golf Toolkit</title>
 <script>addEventListener('error',function(e){var v=document.getElementById('ver');if(v)v.textContent='Error: '+(e.message||'script')+' '+(e.lineno||'')},true);addEventListener('unhandledrejection',function(e){var v=document.getElementById('ver');if(v)v.textContent='Error: '+(e.reason&&e.reason.message||e.reason)})</script>
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f8a4c"/><path d="M15 29V9l12 5.2L15 19.5" fill="#fff"/><path d="M15 9v20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="17" cy="30.4" rx="8.5" ry="2.6" fill="#0e3b2a" opacity=".55"/><circle cx="24.5" cy="29.4" r="2.1" fill="#fff"/></svg><h1>Golf Toolkit<small id="ver">Play · Score · Practise · v16</small></h1></div>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f8a4c"/><path d="M15 29V9l12 5.2L15 19.5" fill="#fff"/><path d="M15 9v20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="17" cy="30.4" rx="8.5" ry="2.6" fill="#0e3b2a" opacity=".55"/><circle cx="24.5" cy="29.4" r="2.1" fill="#fff"/></svg><h1>Golf Toolkit<small id="ver">Play · Score · Practise · v17</small></h1></div>
   <div class="row" style="margin:0"><button id="fxBtn" class="chip" aria-label="Toggle 3D effects">3D</button><button id="unitBtn" class="chip" aria-label="Switch units">m</button></div>
 </header>
 
@@ -99,6 +99,7 @@
         <label>Slope<input id="slope" type="number" inputmode="numeric" value="113"></label>
       </div>
       <div id="hcpOut" class="muted"></div>
+      <div class="row"><button id="useIdx" class="btn" hidden>Use my index</button></div>
     </div>
     <div class="card">
       <div id="card"></div>
@@ -111,6 +112,7 @@
         <button id="saveRound" class="btn primary">Save round</button>
         <button id="clearRound" class="btn">Clear</button>
       </div>
+      <div id="saveOut" class="result" role="status"></div>
     </div>
   </section>
 
@@ -161,8 +163,8 @@
       <label>Log a shot by hand</label>
       <div class="grid2">
         <label>Club<select id="mClub"></select></label>
-        <label>Carry m<input id="mCarry" type="number" inputmode="decimal"></label>
-        <label>Offline m (+ right)<input id="mOff" type="number" inputmode="decimal" value="0"></label>
+        <label>Carry <span class="unitTxt">m</span><input id="mCarry" type="number" inputmode="decimal"></label>
+        <label>Offline <span class="unitTxt">m</span> (+ right)<input id="mOff" type="number" inputmode="decimal" value="0"></label>
         <button id="mAdd" class="btn primary">Add</button>
       </div>
     </div>
@@ -177,7 +179,14 @@
       <div class="row"><input id="recDist" type="number" inputmode="decimal" placeholder="distance"><button id="recGo" class="btn">Suggest</button></div>
       <div id="recOut" class="result"></div>
     </div>
-    <div class="card"><button id="exportBtn" class="btn">Copy all my data</button><div class="muted">Data stays on this phone. OpenStreetMap contributors (ODbL) provide course maps.</div></div>
+    <div class="card">
+      <label>Backup</label>
+      <div class="muted">Your rounds and shots are only on this device. Save a backup now and then, or use it to move to another phone.</div>
+      <div class="row"><button id="exportBtn" class="btn">Save backup</button><label class="btn filebtn">Restore<input id="importFile" type="file" accept=".json,application/json" hidden></label></div>
+      <div id="backupOut" class="result" role="status"></div>
+      <div class="row"><button id="importGo" class="btn primary" hidden>Replace my data with this backup</button></div>
+      <div class="muted">Course maps: © OpenStreetMap contributors (ODbL).</div>
+    </div>
   </section>
   <!-- DRIVING RANGE -->
   <section id="range" class="tab">
@@ -201,12 +210,13 @@
         <div class="muted">Best results: landscape, phone on a tripod about 4 to 6 m behind the ball, looking along the target line, the ball low in the picture and the whole sky above it in view.</div>
       </div>
       <div class="card">
+        <label class="check"><input id="rgAuto" type="checkbox"> Keep going: arm again when the next ball is down</label>
         <div class="row"><button id="rgOpen" class="btn primary">Open camera</button><button id="rgArm" class="btn" disabled>Arm</button><button id="rgOff" class="btn" hidden>Camera off</button></div>
         <div id="rgCamBox" hidden>
           <div class="camwrap"><video id="rgVideo" playsinline muted></video><canvas id="rgOverlay"></canvas></div>
           <div id="rgInfo" class="muted"></div>
         </div>
-        <div id="rgStatus" class="result">Open the camera, tap the ball, press Arm, then hit.</div>
+        <div id="rgStatus" class="result" role="status">Open the camera, tap the ball, press Arm, then hit.</div>
       </div>
       <div id="rgResult" class="card" hidden>
         <div id="rgNums" class="stats"></div>
@@ -260,10 +270,10 @@
       </div>
       <div id="monPanel" class="monPanel"></div>
       <p id="monMeta" class="monMeta"></p>
-      <p class="muted" style="margin:6px 0 0"><b style="color:#ff9d4d">EST</b> = estimated, not measured. A phone camera sees ball speed, launch angle and direction. Swing speed, spin and roll-out are estimated from your club unless you type them in.</p>
+      <p class="muted" style="margin:6px 0 0"><b style="color:#ff9d4d">EST</b> = estimated, not measured. The camera reads ball speed, launch angle and direction. Carry and apex are calculated from those. Swing speed, spin and roll are typical values for your club unless you type them in.</p>
     </div>
     <div class="card">
-      <div class="row"><button id="monCam" class="btn primary">Track a shot with the camera</button><button id="monHelp" class="btn">How to use</button></div>
+      <div class="row"><button id="monCam" class="btn primary">Track a shot</button><button id="monHelp" class="btn">How to use</button></div>
     </div>
     <div class="card" id="linkCard">
       <h3 style="margin:0 0 6px">Link two devices <span id="lnDot" class="lnDot"></span></h3>
@@ -271,7 +281,7 @@
       <div class="row"><button id="lnHost" class="btn primary">Show a code</button><button id="lnJoin" class="btn">Enter a code</button></div>
       <div id="lnJoinBox" class="row" hidden style="margin-top:8px"><input id="lnCode" inputmode="numeric" maxlength="4" placeholder="4-digit code" aria-label="Code"><button id="lnGo" class="btn primary">Connect</button></div>
       <div id="lnCodeShow" class="lnCode" hidden></div>
-      <p id="lnStatus" class="result"></p>
+      <p id="lnStatus" class="result" role="status"></p>
       <div class="row"><button id="lnBig" class="btn">Big screen</button><button id="lnStop" class="btn" hidden>Disconnect</button></div>
     </div>
     <div class="card">
@@ -291,9 +301,10 @@
       </ol>
       <h4>2. Track a shot</h4>
       <ol>
-        <li>Tap <b>Track a shot with the camera</b>, then <b>Open camera</b>.</li>
+        <li>Tap <b>Track a shot</b>, then <b>Open camera</b>.</li>
         <li>Tap the ball in the picture, then tap <b>Arm</b>.</li>
         <li>Hit the ball. Keep the phone still. The numbers appear on this tab by themselves.</li>
+        <li>Put the next ball in the same place. The app sees it and arms again, so you can keep hitting. Switch this off with <b>Keep going</b>.</li>
         <li>Use the arrows at the top to look at earlier shots, or filter by club.</li>
       </ol>
       <h4>3. Use two devices</h4>
@@ -302,12 +313,14 @@
         <li>On the second device tap <b>Enter a code</b>, type the 4 digits and tap <b>Connect</b>. A green dot shows when they are linked.</li>
         <li>Every shot now appears on both. Tap <b>Big screen</b> on the iPad to show the readout full screen.</li>
         <li>If it does not connect on your Wi-Fi, put the iPhone on mobile data.</li>
+        <li>If the connection drops, it reconnects by itself and sends the shots you hit in between. Tap <b>Disconnect</b> when you are done.</li>
       </ol>
       <h4>4. What the numbers mean</h4>
       <ul>
         <li><b>Carry / Total:</b> distance in the air, and including roll. Total is estimated.</li>
         <li><b>Launch direction:</b> where the ball starts, relative to the target line. + is right, - is left.</li>
-        <li><b>Ball speed, launch angle, apex:</b> measured from the camera video.</li>
+        <li><b>Ball speed, launch angle, direction:</b> read from the camera video.</li>
+        <li><b>Carry, apex:</b> calculated from those three. The camera does not see the ball land.</li>
         <li><b>Swing speed, smash factor, spin:</b> estimated from your club unless you type them in. They are marked <b style="color:#ff9d4d">EST</b>.</li>
         <li><b>Smash factor:</b> ball speed divided by swing speed.</li>
       </ul>
@@ -317,7 +330,7 @@
       <ul>
         <li>This is a phone camera, not a radar. Treat the numbers as good guides, not exact readings.</li>
         <li>Higher camera quality and frame rate help. Choose Full HD or 4K in the Driving range tab.</li>
-        <li>Shots are saved on this device only. <b>Clear session</b> empties the list.</li>
+        <li>Shots are saved on this device, and on the linked one. <b>Clear session</b> empties the list on this device.</li>
       </ul>
     </details>
     <details class="card">
@@ -347,9 +360,9 @@
   <button data-tab="hcap">Index</button>
   <button data-tab="putt">Putt</button>
   <button data-tab="bag">Bag</button>
-  <button data-tab="range">Driving<br>range</button>
+  <button data-tab="range">Driving <br>range</button>
   <button data-tab="monitor">Monitor</button>
 </nav>
-<script type="module" src="app.js?v=16"></script>
+<script type="module" src="app.js?v=17"></script>
 </body>
 </html>

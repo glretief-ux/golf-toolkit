@@ -1,6 +1,8 @@
 // Launch monitor tab: a nine-number shot readout, a session list and a dispersion plot.
 // Shots come from the Driving range camera or from numbers typed in (for example from a radar unit).
-import { CLUB_PRIORS } from './flight.js?v=16';
+import { CLUB_PRIORS } from './flight.js?v=17';
+import { cleanShot } from './backup.js?v=17';
+import { keepAwake } from './wake.js?v=17';
 
 const MPH = 2.23694;
 const SMASH = { Driver: 1.48, '3W': 1.45, '5W': 1.42, '4i': 1.38, '5i': 1.36, '6i': 1.34, '7i': 1.32, '8i': 1.3, '9i': 1.28, PW: 1.25, GW: 1.22, SW: 1.18, LW: 1.15 };
@@ -17,13 +19,11 @@ export function estimateTotal(carry, launchDeg) {
 export function completeShot(s) {
   const est = {};
   const out = { ...s };
-  const ballMph = out.ball * MPH;
   if (out.swing == null) { out.swing = out.ball / (SMASH[out.club] || 1.4); est.swing = true; }
   if (out.spin == null) { out.spin = (CLUB_PRIORS[out.club] || CLUB_PRIORS['7i']).back; est.spin = true; }
   if (out.total == null) { out.total = estimateTotal(out.carry, out.launch); est.total = true; }
   out.smash = out.ball / out.swing;
   out.est = { ...(s.est || {}), ...est };
-  out.ballMph = ballMph;
   return out;
 }
 
@@ -40,7 +40,8 @@ export function initMonitor({ S, store, fmt, unit, toM, CLUBS }) {
   const $ = (id) => document.getElementById(id);
   S.mon = Object.assign({ shots: [], sel: null }, S.mon || {});
   const M = S.mon;
-  $('monClub').innerHTML = CLUBS.map((c) => `<option>${c}</option>`).join('');
+  // older versions showed the camera's spin as measured; it is mostly a typical value for the club
+  M.shots.forEach((s) => { if (s.src === 'camera') s.est = { ...s.est, spin: true }; });
   $('mfClub').innerHTML = CLUBS.map((c) => `<option>${c}</option>`).join('');
 
   const tag = (e) => (e ? '<em>EST</em>' : '');
@@ -50,14 +51,15 @@ export function initMonitor({ S, store, fmt, unit, toM, CLUBS }) {
     if (!s) { $('monPanel').innerHTML = '<div class="dsp"><div class="dspEmpty">No shot yet.<br>Track one with the camera, or enter one below.</div></div>'; $('monMeta').textContent = ''; return; }
     const dir = s.dir || 0;
     const [ci, cd] = d1(s.carry).split('.');
+    const set = shownShots();
     const dTxt = `${dir > 0.04 ? '+' : dir < -0.04 ? '-' : ''}${Math.abs(dir).toFixed(1)}`;
     const rot = Math.max(-45, Math.min(45, dir * 5));
-    const n = M.shots.indexOf(s) + 1;
+    const n = set.indexOf(s) + 1;
     const cell = (cls, lbl, val, u, e) => `<div class="dc ${cls}"><span class="dl">${lbl}</span><b class="dv">${val}</b>${u ? `<i class="du">${u}</i>` : ''}${tag(e)}</div>`;
     $('monPanel').innerHTML =
-      `<div class="dsp"><div class="dhead"><b>Practice</b><span class="dclub">${s.club}</span><span class="dlinkI${link?.connected ? ' on' : ''}">⇄</span><span class="dn">${String(n).padStart(3, '0')}</span></div>` +
+      `<div class="dsp"><div class="dhead"><b>${M.club ? `Practice · ${M.club}` : 'Practice'}</b><span class="dclub">${s.club}</span><span class="dlinkI${link?.connected ? ' on' : ''}">⇄</span><span class="dn">${String(n).padStart(3, '0')}</span></div>` +
       `<div class="dgrid">` +
-      `<div class="dc dcarry"><span class="dl">Carry<br>Total</span><b class="dv big">${ci}</b><b class="dv mid">.${cd}</b><i class="du">${uTxt()}</i>` +
+      `<div class="dc dcarry"><span class="dl">Carry</span><b class="dv big">${ci}</b><b class="dv mid">.${cd}</b><i class="du">${uTxt()}</i>` +
       `<div class="dtot"><small>Total</small>${d1(s.total)}${tag(s.est.total)}</div></div>` +
       `<div class="dc ddir"><span class="dl">Launch Direction</span><b class="dv">${dTxt}</b><i class="du">°</i>` +
       `<svg class="darrow" viewBox="0 0 24 40" style="transform:rotate(${rot}deg)"><path d="M12 2 L22 16 H15 V38 H9 V16 H2 Z" fill="#fff"/></svg></div>` +
@@ -68,14 +70,15 @@ export function initMonitor({ S, store, fmt, unit, toM, CLUBS }) {
       cell('dapex', 'Apex', d1(s.apex), unit() === 'yd' ? 'yd' : 'm', s.est.apex) +
       cell('dspin', 'Spin', String(Math.round(s.spin)), 'rpm', s.est.spin) +
       `</div></div>`;
-    $('monMeta').textContent = `${s.club} · shot ${n} of ${M.shots.length} · ${s.src === 'camera' ? 'camera' : 'typed in'}`;
+    $('monMeta').textContent = `${s.club} · shot ${n} of ${set.length} · ${s.src === 'camera' ? 'camera' : 'typed in'}`;
   }
 
+  const shownShots = () => (M.club ? M.shots.filter((s) => s.club === M.club) : M.shots);
   function list() {
-    const shown = M.club ? M.shots.filter((s) => s.club === M.club) : M.shots;
+    const shown = shownShots();
     $('monList').innerHTML = shown.length ? shown.slice().reverse().map((s) => {
       const i = M.shots.indexOf(s);
-      return `<button class="mrow${i === M.sel ? ' on' : ''}" data-i="${i}"><span>${i + 1}</span><b>${s.club}</b><span>${fmt(s.carry)} ${unit()}</span><span>${Math.round(s.ball * MPH)} mph</span><span>${Math.abs(s.offline) < 0.5 ? 'straight' : `${fmt(Math.abs(s.offline))} ${s.offline > 0 ? 'R' : 'L'}`}</span></button>`;
+      return `<button class="mrow${i === M.sel ? ' on' : ''}" data-i="${i}"><span>${shown.indexOf(s) + 1}</span><b>${s.club}</b><span>${fmt(s.carry)} ${unit()}</span><span>${Math.round(s.ball * MPH)} mph</span><span>${Math.abs(s.offline) < 0.5 ? 'straight' : `${fmt(Math.abs(s.offline))} ${s.offline > 0 ? 'R' : 'L'}`}</span></button>`;
     }).join('') : '<p class="muted">No shots in this list.</p>';
     const st = sessionStats(shown);
     $('monAvg').innerHTML = st ? [
@@ -103,21 +106,33 @@ export function initMonitor({ S, store, fmt, unit, toM, CLUBS }) {
   }
 
   function render() {
-    if (M.sel == null || !M.shots[M.sel]) M.sel = M.shots.length ? M.shots.length - 1 : null;
+    const shown = shownShots();
+    if (M.sel == null || !shown.includes(M.shots[M.sel])) M.sel = shown.length ? M.shots.indexOf(shown[shown.length - 1]) : null;
     $('monClub').value = M.club || '';
     panel(M.sel == null ? null : M.shots[M.sel]);
     list();
-    $('monPrev').disabled = M.sel == null || M.sel <= 0;
-    $('monNext').disabled = M.sel == null || M.sel >= M.shots.length - 1;
+    const at = shown.indexOf(M.shots[M.sel]);
+    $('monPrev').disabled = at <= 0;
+    $('monNext').disabled = at < 0 || at >= shown.length - 1;
+    $('monClear').hidden = !M.shots.length;
+  }
+  function move(by) {
+    const shown = shownShots(), s = shown[shown.indexOf(M.shots[M.sel]) + by];
+    if (s) { M.sel = M.shots.indexOf(s); render(); }
   }
 
   let link = null;
-  function add(raw) {
-    const { remote, ...clean } = raw;
-    const s = completeShot({ t: Date.now(), dir: 0, ...clean });
+  const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  function put(s, fromLink) {
+    if (M.shots.some((q) => q.id === s.id)) return;
     M.shots.push(s); if (M.shots.length > 150) M.shots.shift();
+    if (M.club && M.club !== s.club) M.club = null; // never hide the shot that was just hit
     M.sel = M.shots.length - 1; store.save(); render();
-    if (!remote) link?.send({ type: 'shot', shot: s });
+    if (!fromLink) link?.send({ type: 'shot', shot: s });
+  }
+  function add(raw) {
+    const s = completeShot({ t: Date.now(), id: newId(), dir: 0, ...raw });
+    put(s, false);
     return s;
   }
 
@@ -127,19 +142,23 @@ export function initMonitor({ S, store, fmt, unit, toM, CLUBS }) {
     $('lnCodeShow').hidden = !st.code; $('lnCodeShow').textContent = st.code || '';
     $('lnStop').hidden = !['waiting', 'hosting', 'connected'].includes(st.state);
     $('lnDot').className = 'lnDot' + (st.state === 'connected' ? ' on' : '');
+    keepAwake('link', ['waiting', 'hosting', 'connected'].includes(st.state));
+    if (st.state === 'connected') $('lnJoinBox').hidden = true;
     try { render(); } catch { /* not ready yet */ }
   };
   async function startLink(mode, code) {
     $('lnStatus').textContent = 'Starting…';
     try {
       if (!link) {
-        const mod = await import('../link.bundle.js?v=16');
+        const mod = await import('../link.bundle.js?v=17');
         link = mod.createLink({
           onStatus: lnStatus,
           onData: (d) => {
-            if (d?.type !== 'shot' || !d.shot) return;
-            add({ ...d.shot, remote: true });
-            if (document.body.dataset.tab !== 'monitor') document.querySelector('nav button[data-tab="monitor"]').click();
+            const shot = d?.type === 'shot' ? cleanShot(d.shot) : null;
+            if (!shot) return;
+            put(completeShot({ ...shot, id: shot.id || newId() }), true);
+            // show it, unless this device is busy with its own camera
+            if (!['monitor', 'range'].includes(document.body.dataset.tab)) document.querySelector('nav button[data-tab="monitor"]').click();
           },
         });
       }
@@ -151,14 +170,14 @@ export function initMonitor({ S, store, fmt, unit, toM, CLUBS }) {
   $('lnGo').addEventListener('click', () => startLink('join', $('lnCode').value.trim()));
   $('lnCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('lnGo').click(); });
   $('lnStop').addEventListener('click', () => { link?.stop(); lnStatus({ state: 'closed', text: 'Disconnected.' }); });
-  const big = (on) => { document.body.classList.toggle('mon-big', on); window.scrollTo(0, 0); };
+  const big = (on) => { document.body.classList.toggle('mon-big', on); keepAwake('big', on); window.scrollTo(0, 0); };
   $('lnBig').addEventListener('click', () => big(true));
   $('lnExit').addEventListener('click', () => big(false));
 
   $('monClub').innerHTML = '<option value="">All clubs</option>' + CLUBS.map((c) => `<option>${c}</option>`).join('');
   $('monClub').addEventListener('change', () => { M.club = $('monClub').value || null; M.sel = null; render(); });
-  $('monPrev').addEventListener('click', () => { M.sel = Math.max(0, M.sel - 1); render(); });
-  $('monNext').addEventListener('click', () => { M.sel = Math.min(M.shots.length - 1, M.sel + 1); render(); });
+  $('monPrev').addEventListener('click', () => move(-1));
+  $('monNext').addEventListener('click', () => move(1));
   $('monList').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { M.sel = +b.dataset.i; render(); window.scrollTo(0, 0); } });
   $('monClear').addEventListener('click', () => {
     const b = $('monClear');
@@ -174,18 +193,20 @@ export function initMonitor({ S, store, fmt, unit, toM, CLUBS }) {
   $('monAddBtn').addEventListener('click', () => {
     const mph = num($('mfBall').value), carry = num($('mfCarry').value), launch = num($('mfLaunch').value);
     const bad = $('monMsg');
-    if (mph == null || carry == null || launch == null) { bad.textContent = 'Ball speed, launch angle and carry are needed.'; bad.className = 'result bad'; return; }
+    const no = (t) => { bad.textContent = t; bad.className = 'result bad'; };
+    if (mph == null || carry == null || launch == null) { no('Ball speed, launch angle and carry are needed.'); return; }
     const dir = num($('mfDir').value) || 0, swing = num($('mfSwing').value), spin = num($('mfSpin').value), apex = num($('mfApex').value), total = num($('mfTotal').value);
     const carryM = toM(carry);
     const ball = mph / MPH;
-    const s = add({
+    const shot = {
       club: $('mfClub').value, ball, swing: swing == null ? null : swing / MPH, launch, dir, spin, src: 'typed',
       carry: carryM, total: total == null ? null : toM(total), offline: carryM * Math.tan((dir * Math.PI) / 180),
       apex: apex == null ? carryM * 0.18 * (launch / 15 + 0.2) : toM(apex), est: apex == null ? { apex: true } : {},
-    });
+    };
+    if (!cleanShot(shot)) { no('Those numbers do not look right. Check ball speed (mph), launch angle and carry.'); return; }
+    add(shot);
     bad.textContent = 'Shot added.'; bad.className = 'result';
     ['mfBall', 'mfSwing', 'mfLaunch', 'mfDir', 'mfSpin', 'mfApex', 'mfCarry', 'mfTotal'].forEach((id) => { $(id).value = ''; });
-    return s;
   });
   document.querySelectorAll('.monUnit').forEach((e) => { e.textContent = unit(); });
   $('unitBtn').addEventListener('click', () => { document.querySelectorAll('.monUnit').forEach((e) => { e.textContent = unit(); }); render(); });
@@ -195,7 +216,7 @@ export function initMonitor({ S, store, fmt, unit, toM, CLUBS }) {
     render,
     // called by the Driving range with each camera shot (metres, m/s, degrees; azimuth + is right)
     addCameraShot(f, club) {
-      return add({ club, ball: f.speed, launch: f.launch, dir: f.azimuth, spin: f.back ?? null, carry: f.carry, offline: f.offline, apex: f.apex, src: 'camera', est: { ball: false } });
+      return add({ club, ball: f.speed, launch: f.launch, dir: f.azimuth, spin: Math.round(f.back), carry: f.carry, offline: f.offline, apex: f.apex, src: 'camera', est: { spin: true } });
     },
   };
 }

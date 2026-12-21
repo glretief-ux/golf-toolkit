@@ -1,7 +1,8 @@
 // Driving range tab: camera ball tracking, shot fit, swing analysis UI.
-import { ShotTracker, toGray } from './tracker.js?v=16';
-import { makeCamera, focalFromFov, fitShot, shapeLabel, toMph, flightSummary } from './flight.js?v=16';
-import { analyseSwing, LM } from './swing.js?v=16';
+import { ShotTracker, toGray, ballLook, findRestingBall } from './tracker.js?v=17';
+import { makeCamera, focalFromFov, fitShot, shapeLabel, toMph } from './flight.js?v=17';
+import { analyseSwing, LM } from './swing.js?v=17';
+import { keepAwake } from './wake.js?v=17';
 
 const $ = (id) => document.getElementById(id);
 const QUALITY = { '720': { w: 1280, h: 720, proc: 640 }, '1080': { w: 1920, h: 1080, proc: 960 }, '2160': { w: 3840, h: 2160, proc: 1280 } };
@@ -12,7 +13,7 @@ const MODEL_URLS = [
 ];
 
 export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag, onShot }) {
-  const R = { set: Object.assign({ club: '7i', hand: 'right', view: 'behind', dist: 5, fov: 65, mode: 'ball', swingView: 'face', quality: '1080' }, S.range || {}) };
+  const R = { set: Object.assign({ club: '7i', hand: 'right', view: 'behind', dist: 5, fov: 65, mode: 'ball', swingView: 'face', quality: '1080', auto: true }, S.range || {}) };
   S.range = R.set;
   const persist = () => { S.range = R.set; store.save(); };
   const status = (t, bad) => { const e = $('rgStatus'); e.textContent = t; e.className = 'result' + (bad ? ' bad' : ''); };
@@ -24,13 +25,16 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag, onShot }
     el.addEventListener('change', () => { R.set[key] = num ? parseFloat(el.value) || R.set[key] : el.value; persist(); });
   };
   bind('rgClub', 'club'); bind('rgHand', 'hand'); bind('rgView', 'view'); bind('rgFov', 'fov', true); bind('swView', 'swingView'); bind('rgQuality', 'quality');
+  $('rgAuto').checked = R.set.auto;
+  $('rgAuto').addEventListener('change', () => { R.set.auto = $('rgAuto').checked; persist(); });
+  $('rgQuality').addEventListener('change', async () => { if (stream) { stopCamera(); $('rgOpen').click(); } });
   $('rgDist').value = Math.round(unit() === 'yd' ? R.set.dist * 1.09361 : R.set.dist);
   $('rgDist').addEventListener('change', () => { R.set.dist = Math.max(2, toM(parseFloat($('rgDist').value) || 5)); persist(); });
   document.querySelectorAll('.rgUnit').forEach((e) => { e.textContent = unit(); });
 
   // camera state lives here, before setMode runs: setMode('swing') calls stopCamera() at start-up
   let stream = null, vid = $('rgVideo'), proc = document.createElement('canvas'), pctx = null;
-  let tracker = null, ball = null, loopOn = false, procW = 640, procH = 360, gray = null, lastUV = null;
+  let tracker = null, ball = null, loopOn = false, procW = 640, procH = 360, gray = null, look = null, rest = null, waiting = false, starting = false;
   const ov = $('rgOverlay'), octx = ov.getContext('2d');
 
   const setMode = (m) => {
@@ -48,6 +52,11 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag, onShot }
 
   async function startCamera() {
     if (stream) return true;
+    if (starting) return false;
+    starting = true;
+    try { return await openCamera(); } finally { starting = false; }
+  }
+  async function openCamera() {
     if (!navigator.mediaDevices?.getUserMedia) { status('This browser cannot open the camera. Use Safari on the iPhone over https.', true); return false; }
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: QUALITY[R.set.quality].w }, height: { ideal: QUALITY[R.set.quality].h }, frameRate: { ideal: 60, min: 24 } } });
@@ -57,16 +66,28 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag, onShot }
     await new Promise((r) => (vid.videoWidth ? r() : vid.addEventListener('loadedmetadata', r, { once: true })));
     const s = stream.getVideoTracks()[0].getSettings();
     R.fps = s.frameRate || 30;
-    procW = Math.min(QUALITY[R.set.quality].proc, vid.videoWidth); procH = Math.round(procW * vid.videoHeight / vid.videoWidth);
-    proc.width = procW; proc.height = procH; pctx = proc.getContext('2d', { willReadFrequently: true });
-    ov.width = procW; ov.height = procH; gray = new Uint8Array(procW * procH);
+    sizeFrame();
+    keepAwake('camera', true);
     $('rgCamBox').hidden = false; $('rgOff').hidden = false;
     $('rgCamBox').scrollIntoView({ block: 'center', behavior: 'smooth' });
     $("rgInfo").textContent = `Camera ${vid.videoWidth}×${vid.videoHeight} at about ${Math.round(R.fps)} fps, analysed at ${procW} px wide`;
     return true;
   }
+  function sizeFrame() {
+    procW = Math.min(QUALITY[R.set.quality].proc, vid.videoWidth); procH = Math.round(procW * vid.videoHeight / vid.videoWidth);
+    proc.width = procW; proc.height = procH; pctx = proc.getContext('2d', { willReadFrequently: true });
+    ov.width = procW; ov.height = procH; gray = new Uint8Array(procW * procH);
+  }
+  // turning the phone changes the picture shape, so the ball has to be picked again
+  vid.addEventListener('resize', () => {
+    if (!stream || !vid.videoWidth) return;
+    const shape = Math.round(procW * vid.videoHeight / vid.videoWidth);
+    if (shape === procH) return;
+    sizeFrame(); ball = null; tracker = null; waiting = false; loopOn = false; $('rgArm').disabled = true;
+    status('The phone was turned. Tap the ball again.'); drawOverlay('Tap the ball');
+  });
   function stopCamera() {
-    loopOn = false;
+    loopOn = false; waiting = false; keepAwake('camera', false);
     if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
     vid.srcObject = null; $('rgCamBox').hidden = true; $('rgOff').hidden = true; $('rgArm').disabled = true; tracker = null; ball = null;
   }
@@ -100,54 +121,83 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag, onShot }
     if (!stream || (tracker && tracker.state === 'tracking')) return;
     const r = ov.getBoundingClientRect();
     ball = { u: ((e.clientX - r.left) / r.width) * procW, v: ((e.clientY - r.top) / r.height) * procH };
-    tracker = null; drawOverlay('Ball locked. Press Arm.');
+    tracker = null; waiting = false; loopOn = false; drawOverlay('Ball locked. Press Arm.');
     status('Ball locked. Check the camera is steady, then press Arm.');
     $('rgArm').disabled = false;
   });
 
+  let loopId = 0;
   function startLoop() {
     if (loopOn) return;
     loopOn = true;
+    const id = ++loopId;
+    const next = (fn) => { if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(fn); else requestAnimationFrame(fn); };
     const step = (now, meta) => {
-      if (!loopOn || !stream) return;
+      if (!loopOn || !stream || id !== loopId) return;
       const t = meta && meta.mediaTime != null ? meta.mediaTime : now / 1000;
-      if (tracker && (tracker.state === 'armed' || tracker.state === 'tracking')) {
-        const f = grab();
-        const st = tracker.feed(f, t);
+      if (waiting) watchForBall(grab(), t);
+      else if (tracker && (tracker.state === 'armed' || tracker.state === 'tracking')) {
+        const st = tracker.feed(grab(), t);
         if (st === 'tracking') drawOverlay('Tracking…');
         if (st === 'done') { loopOn = false; finishShot(); return; }
       }
-      if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(step); else requestAnimationFrame(step);
+      next(step);
     };
-    if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(step); else requestAnimationFrame(step);
+    next(step);
   }
 
-  $('rgArm').addEventListener('click', () => {
-    if (!ball || !stream) return;
+  function arm(first) {
+    const g = grab();
+    if (first) look = ballLook(g, procW, procH, ball);
+    waiting = false;
     tracker = new ShotTracker({ w: procW, h: procH, ball, fps: R.fps || 30 });
-    tracker.arm(grab());
+    tracker.arm(g);
     drawOverlay('Armed. Hit when ready.');
     status('Armed. Take your shot. Keep the phone still.');
-    $('rgResult').hidden = true;
     startLoop();
+  }
+  $('rgArm').addEventListener('click', () => {
+    if (!ball || !stream) return;
+    $('rgResult').hidden = true;
+    loopOn = false;
+    arm(true);
   });
+
+  // After a shot, wait for the next ball to lie still in about the same place, then arm by itself.
+  function waitForBall() {
+    waiting = true; rest = null; tracker = null;
+    drawOverlay('Put the next ball down');
+    startLoop();
+  }
+  function watchForBall(g, t) {
+    const b = findRestingBall(g, procW, procH, ball, look);
+    if (!b) { rest = null; return; }
+    if (!rest || Math.hypot(b.u - rest.u, b.v - rest.v) > 2.5 * (procW / 640)) { rest = { ...b, t }; return; }
+    if (t - rest.t < 0.6) return;
+    ball = b; arm(false);
+  }
 
   /* ---------- fit and show ---------- */
   let last = null;
   function finishShot() {
-    const pts = tracker.points;
+    const pts = tracker.points, auto = R.set.auto;
     drawOverlay();
-    if (pts.length < 5) { status(`Only saw the ball in ${pts.length} frames. Move closer or hold the phone steadier, then arm again.`, true); return; }
-    const camera = makeCamera({ view: R.set.view, distance: R.set.dist, f: focalFromFov(procW, R.set.fov), w: procW, h: procH, ballPx: ball });
+    if (pts.length < 5) {
+      status(`Only saw the ball in ${pts.length} frames, so that shot was not counted. ${auto ? 'Put the next ball in the same place.' : 'Move closer or hold the phone steadier, then arm again.'}`, true);
+      if (auto) waitForBall();
+      return;
+    }
+    const camera = makeCamera({ view: R.set.view, distance: R.set.dist, f: focalFromFov(Math.max(procW, procH), R.set.fov), w: procW, h: procH, ballPx: ball });
     const t0 = pts[0].t; // times start at the first sighting; the fit absorbs the sub-frame launch offset
     const fit = fitShot({ obs: pts.map((p) => ({ ...p, t: p.t - t0 })), camera, club: R.set.club });
-    if (!fit) { status('Could not fit a flight to that. Try again.', true); return; }
-    last = { fit, pts, camera };
-    window.__rgLast = { pts, ball, procW, procH };
+    if (!fit) { status('Could not fit a flight to that. Try again.', true); if (auto) waitForBall(); return; }
+    last = { fit, club: R.set.club };
+    $('rgSave').disabled = false; $('rgSave').textContent = 'Save to Bag';
     showResult(fit);
     try { onShot?.(fit, R.set.club); } catch { /* the Monitor tab is optional */ }
-    status('Shot read and added to the Monitor tab. Estimates only, see the notes below.');
-    stopCamera();
+    if (auto && stream) { status('Shot read. Put the next ball in the same place and it arms by itself.'); waitForBall(); return; }
+    status('Shot read and added to the Monitor tab. Tap the ball and Arm for the next one.');
+    tracker = null; $('rgArm').disabled = !ball;
   }
 
   const dirText = (deg, hand) => (Math.abs(deg) < 0.5 ? 'on target' : `${Math.abs(deg).toFixed(1)}° ${deg > 0 ? 'right' : 'left'}`);
@@ -200,10 +250,11 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag, onShot }
   $('rgSave').addEventListener('click', () => {
     if (!last) return;
     const f = last.fit;
-    S.shots.push({ club: R.set.club, carry: f.carry, offline: f.offline, speed: f.speed, launch: f.launch, curve: f.curve, src: 'range', t: Date.now() });
-    store.save(); renderBag(); status('Saved to your Bag.');
+    S.shots.push({ club: last.club, carry: f.carry, offline: f.offline, speed: f.speed, launch: f.launch, curve: f.curve, src: 'range', t: Date.now() });
+    store.save(); renderBag(); last = null;
+    $('rgSave').disabled = true; $('rgSave').textContent = 'Saved to your Bag';
   });
-  $('rgAgain').addEventListener('click', () => { $('rgResult').hidden = true; status('Open the camera to track another shot.'); });
+  $('rgAgain').addEventListener('click', () => { $('rgResult').hidden = true; if (!stream) status('Open the camera to track another shot.'); });
 
   /* ---------- swing analysis ---------- */
   let landmarker = null, swing = null;

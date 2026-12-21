@@ -236,7 +236,45 @@ body.mon-big .dv{font-size:clamp(2rem,6.4vw,5.2rem)}
 body.mon-big .dv.big{font-size:clamp(4rem,14vw,10rem)}body.mon-big .dv.mid{font-size:clamp(2.4rem,8vw,6rem)}
 body.mon-big .dl{font-size:clamp(.8rem,2vw,1.4rem)}body.mon-big .du{font-size:clamp(1rem,2.4vw,1.7rem)}
 body.mon-big .dtot{font-size:clamp(1.6rem,4.4vw,3.4rem)}body.mon-big .dtot small{font-size:clamp(.8rem,2vw,1.4rem)}
-body.mon-big .dhead{font-size:clamp(1rem,2.5vw,1.8rem)}body.mon-big .dn,
+body.mon-big .dhead{font-size:clamp(1rem,2.5vw,1.8rem)}body.mon-big .dn,body.mon-big .dclub{font-size:clamp(1rem,2.2vw,1.7rem)}
 body.mon-big .darrow{width:40px;height:68px}
 body.mon-big .monCard .muted{display:none}
 .guide h4{margin:14px 0 4px;font-size:1.05rem}.guide p,.guide li{font-size:1rem;line-height:1.45}.guide ol,.guide ul{padding-left:1.3em;margin:4px 0}
+
+/* readability and wide screens */
+@media (prefers-color-scheme:dark){:root{--bad:#ff8a80}#rgOff{color:#ff8a80}}
+.wrong{border-color:var(--bad)!important}
+.btn.armed{background:#b3261e;border-color:#b3261e;color:#fff}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;text-transform:none;letter-spacing:0;font-size:.95rem;font-weight:600;color:var(--ink)}
+.check input{width:28px;height:28px;min-height:0;flex:none;accent-color:var(--brand)}
+#score .row:has(#useIdx[hidden]),#bag .row:has(#importGo[hidden]){display:none}
+.dl{font-size:.74rem}.dc em{font-size:.68rem}
+button:focus-visible,a:focus-visible,summary:focus-visible,.filebtn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+@media (max-width:480px){.dl{font-size:.62rem}.dc{padding-left:6px;padding-right:6px;gap:3px}.dl{right:6px}.du{font-size:.62rem}}
+@media (min-width:900px){
+  main{max-width:1120px;padding:16px}
+  .tab.active:not(#range),#range #rgBallPane:not([hidden]),#range #rgSwingPane:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .tab .card{margin-bottom:0}
+  #range>.card{margin-bottom:14px}
+  #monitor>.monCard,#play>.hero,#hcap>.hero,#rgResult,#swResult{grid-column:1/-1}
+  nav button{font-size:.8rem}
+  h1{font-size:1.2rem}h1 small{font-size:.68rem}
+}
+body.mon-big #monitor{display:block}
+
+/* EST tag sits top left, clear of the units */
+.dc>em{right:auto;bottom:auto;left:8px;top:6px}
+.row>#courseGo{flex:0 0 auto}
+nav button.on::after{bottom:-2px}
+@media (max-width:480px){h1 small{letter-spacing:.06em;white-space:nowrap}.dc>em{left:6px;top:5px;font-size:.58rem}}
+@media (min-width:900px){
+  #play>.card:first-child{grid-column:1/-1}
+  #perfCard{grid-row:span 2}
+  nav br{display:none}
+}
+@media (orientation:portrait) and (max-width:700px){
+  body.mon-big .dl{font-size:3.2vw}
+  body.mon-big .dv,body.mon-big .dspin .dv{font-size:5.4vw}
+  body.mon-big .dv.big{font-size:14vw}body.mon-big .dv.mid{font-size:8vw}
+  body.mon-big .du{font-size:2.9vw}body.mon-big .darrow{width:24px;height:40px;bottom:auto;top:44%}
+}
