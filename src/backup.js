@@ -44,6 +44,10 @@ export function cleanBackup(raw) {
   out.swings = list(raw.swings, 30).filter((s) => n(s?.score, 0, 100) != null).map((s) => ({ t: time(s.t), score: s.score, tempo: n(s.tempo, 0, 50) }));
   out.mon = { shots: list(raw.mon?.shots, 150).map(cleanShot).filter(Boolean), sel: null, club: null };
   if (Array.isArray(raw.card) && raw.card.length === 18) out.card = raw.card.map((h, i) => ({ ...cleanHole(h), si: n(h?.si, 1, 18) ?? i + 1 }));
+  if (raw.pins && typeof raw.pins === 'object') {
+    const ok = Object.entries(raw.pins).filter(([, v]) => n(v?.lat, -90, 90) != null && n(v?.lon, -180, 180) != null).slice(0, 5000);
+    out.pins = Object.fromEntries(ok.map(([k, v]) => [k.slice(0, 120), { lat: v.lat, lon: v.lon }]));
+  }
   if (raw.tee && typeof raw.tee === 'object') out.tee = { hi: n(raw.tee.hi, -10, 54) ?? 18, allow: n(raw.tee.allow, 1, 100) ?? 95, cr: n(raw.tee.cr, 50, 90) ?? 72, slope: n(raw.tee.slope, 55, 155) ?? 113 };
   return out;
 }

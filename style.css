@@ -278,3 +278,7 @@ nav button.on::after{bottom:-2px}
   body.mon-big .dv.big{font-size:14vw}body.mon-big .dv.mid{font-size:8vw}
   body.mon-big .du{font-size:2.9vw}body.mon-big .darrow{width:24px;height:40px;bottom:auto;top:44%}
 }
+
+#courseList{max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#courseList .tap{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#courseList .tap b{flex:1}#courseList .tap .muted{margin:0;text-align:right;flex:0 1 52%}

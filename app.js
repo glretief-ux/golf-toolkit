@@ -1,9 +1,10 @@
-import * as g from './src/core.js?v=19';
-import { initMonitor } from './src/monitor.js?v=19';
-import { initRange } from './src/range.js?v=19';
-import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=19';
-import { CLUBS, cleanBackup } from './src/backup.js?v=19';
-import { keepAwake } from './src/wake.js?v=19';
+import * as g from './src/core.js?v=20';
+import { initMonitor } from './src/monitor.js?v=20';
+import { initRange } from './src/range.js?v=20';
+import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=20';
+import { loadCourses, findCourses, nearCourses, courseNote, openCourse, fillHoles } from './src/courses.js?v=20';
+import { CLUBS, cleanBackup } from './src/backup.js?v=20';
+import { keepAwake } from './src/wake.js?v=20';
 
 const $ = (id) => document.getElementById(id);
 
@@ -52,25 +53,71 @@ document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click
 $('unitBtn').addEventListener('click', () => { S.units = S.units === 'm' ? 'yd' : 'm'; store.save(); renderAll(); });
 
 /* ---------- course search and holes ---------- */
+const cs = (t) => { $('courseStatus').textContent = t; };
+function courseRow(title, side, run) {
+  const d = document.createElement('button'); d.className = 'tap'; d.type = 'button';
+  d.innerHTML = `<b>${esc(title)}</b><span class="muted">${side.map(esc).join('<br>')}</span>`;
+  d.addEventListener('click', run); $('courseList').appendChild(d);
+}
+function showLocal(list, far) {
+  list.forEach((c) => courseRow(c.name + (c.maybe ? ` (possibly ${c.maybe})` : ''), [far ? `${(c.dist / 1000).toFixed(c.dist < 10000 ? 1 : 0)} km away, ${c.town || c.prov}` : [c.town, c.prov].filter(Boolean).join(', '), courseNote(c)], () => loadLocal(c)));
+}
+let searchNo = 0;
 $('courseGo').addEventListener('click', async () => {
-  const q = $('courseQ').value.trim();
+  const q = $('courseQ').value.trim(), no = ++searchNo;
   if (!q) return;
-  $('courseStatus').textContent = 'Searching…';
-  try {
+  $('provBox').hidden = true; $('courseList').innerHTML = ''; cs('Searching…');
+  const mine = await loadCourses().then((all) => findCourses(all, q)).catch(() => []);
+  if (no !== searchNo) return;
+  showLocal(mine);
+  if (mine.length) { cs(`${mine.length} in South Africa. Tap your course.`); return; }
+  try { // courses in other countries
     const rows = await searchCourses(q);
-    $('courseList').innerHTML = '';
-    if (!rows.length) { $('courseStatus').textContent = 'No courses found. You can still mark a pin.'; return; }
-    $('courseStatus').textContent = 'Tap your course';
-    rows.forEach((r) => {
-      const d = document.createElement('div'); d.className = 'tap';
-      d.innerHTML = `<b>${esc(r.name)}</b><span class="muted">${esc(r.place.split(',').slice(1, 3).join(','))}</span>`;
-      d.addEventListener('click', () => loadCourse(r));
-      $('courseList').appendChild(d);
-    });
-  } catch { $('courseStatus').textContent = navigator.onLine === false ? 'You are offline. Connect to search.' : 'The course search is not answering. Try again in a minute.'; }
+    if (no !== searchNo) return;
+    rows.forEach((r) => courseRow(r.name, [r.place.split(',').slice(1, 3).join(',')], () => loadCourse(r)));
+    cs(rows.length ? 'Tap your course' : 'No courses found. You can still mark a pin.');
+  } catch { if (no === searchNo) cs(navigator.onLine === false ? 'Not in the South African list, and you are offline.' : 'Not in the South African list, and the worldwide search is not answering. Try again in a minute.'); }
+});
+$('courseNear').addEventListener('click', () => {
+  const no = ++searchNo;
+  $('provBox').hidden = true; $('courseList').innerHTML = ''; cs('Finding where you are…');
+  const show = async (at) => {
+    try {
+      const all = await loadCourses(); if (no !== searchNo) return;
+      const list = nearCourses(all, at);
+      showLocal(list, true);
+      cs(list[0].dist > 300000 ? 'You are far from South Africa. These are the closest courses there.' : 'Closest courses. Tap yours.');
+    } catch { cs('The course list could not load. Connect once and try again.'); }
+  };
+  if (pos) { show(pos); return; }
+  if (!navigator.geolocation) { cs('No GPS in this browser.'); return; }
+  navigator.geolocation.getCurrentPosition((x) => show({ lat: x.coords.latitude, lon: x.coords.longitude }), () => { if (no === searchNo) cs('Allow location for this site to see courses near you.'); }, { timeout: 15000, maximumAge: 60000 });
+});
+$('courseAll').addEventListener('click', async () => {
+  searchNo++; $('courseList').innerHTML = '';
+  try {
+    const all = await loadCourses(), count = {};
+    all.forEach((c) => { count[c.prov] = (count[c.prov] || 0) + 1; });
+    $('provSel').innerHTML = '<option value="">Choose a province</option>' + Object.keys(count).sort().map((k) => `<option value="${esc(k)}">${esc(k)} (${count[k]})</option>`).join('');
+    $('provBox').hidden = false; cs(`${all.length} courses in South Africa.`);
+  } catch { cs('The course list could not load. Connect once and try again.'); }
+});
+$('provSel').addEventListener('change', async () => {
+  $('courseList').innerHTML = ''; if (!$('provSel').value) return;
+  const list = (await loadCourses()).filter((c) => c.prov === $('provSel').value);
+  showLocal(list); cs(`${list.length} courses, ${list.filter((c) => c.holes >= 9).length} with a full hole map.`);
 });
 $('courseQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('courseGo').click(); });
 
+function useCourse(got, name) {
+  course = got; course.name = name;
+  $('courseList').innerHTML = ''; $('provBox').hidden = true;
+  holeIdx = 0; autoHold = null; keepCourse(true); showCourse(); prefillCard(); renderHole();
+}
+async function loadLocal(c) {
+  cs(`Loading ${c.name}…`);
+  try { const got = await openCourse(c); useCourse(got, c.name); } catch { cs('That course map could not load. Check your connection and tap it again.'); }
+}
 let loadingCourse = false;
 async function loadCourse(r) {
   if (loadingCourse) return;
@@ -79,11 +126,7 @@ async function loadCourse(r) {
   try {
     const got = await fetchCourseFeatures({ lat: r.lat, lon: r.lon, box: r.box });
     if (!got.holes.length) { $('courseStatus').textContent = `${r.name} has no hole map on OpenStreetMap yet. Try another result, or use Mark pin.`; return; }
-    course = got; course.name = r.name;
-    $('courseList').innerHTML = '';
-    holeIdx = 0; autoHold = null; keepCourse(true); showCourse();
-    prefillCard();
-    renderHole();
+    useCourse(fillHoles(got), r.name);
   } catch { $('courseStatus').textContent = navigator.onLine === false ? 'You are offline. Connect to load a course.' : 'All the free map servers are busy right now. Wait a minute, then tap the course again.'; } finally { loadingCourse = false; }
 }
 // The loaded course is kept on the phone, so it survives a reload or a lost signal in the middle of a round.
@@ -93,7 +136,10 @@ function keepCourse(whole) {
     localStorage.setItem('gt-hole', String(holeIdx));
   } catch { /* storage full: the course still works until the page closes */ }
 }
-function showCourse() { $('courseStatus').textContent = `${course.name}: ${course.holes.length} holes, ${course.greens.length} greens`; }
+function showCourse() {
+  const n = course.holes.length, ok = course.holes.filter((h) => h.green || h.line.length).length;
+  cs(`${course.name}: ${ok === n ? `${n} holes, ${course.greens.length} greens` : `${ok} of ${n} holes on the map. On the others, stand in the middle of the green once and tap Mark pin. It is remembered for next time.`}`);
+}
 try {
   const kept = JSON.parse(localStorage.getItem('gt-course') || 'null');
   if (kept?.holes?.length) { course = kept; holeIdx = Math.min(course.holes.length - 1, +localStorage.getItem('gt-hole') || 0); showCourse(); }
@@ -135,15 +181,18 @@ function onPos(p) {
 }
 $('markPin').addEventListener('click', () => {
   if (!pos) { $('gpsStatus').textContent = 'Start GPS first, then stand at the pin'; return; }
-  S.pin = { lat: pos.lat, lon: pos.lon, on: pinKey() }; store.save(); renderHole();
+  const at = { lat: pos.lat, lon: pos.lon };
+  if (course) S.pins = { ...S.pins, [pinKey()]: at }; else S.pin = at;
+  store.save(); renderHole();
 });
-const pinKey = () => (course ? `${course.name}#${holeIdx}` : null);
-const pinHere = () => (S.pin && (S.pin.on ?? null) === pinKey() ? S.pin : null);
+const pinKey = () => `${course.name}#${hole().ref ?? holeIdx + 1}`;
+const pinHere = () => (course ? S.pins?.[pinKey()] : S.pin) || null;
 
 function target() {
   const h = hole();
   if (h?.green) return { polygon: h.green };
-  if (pinHere()) return { point: S.pin };
+  if (pinHere()) return { point: pinHere() };
+  if (h?.line.length) return { point: h.line[h.line.length - 1] }; // the end of the hole line, when the green itself is not drawn
   return null;
 }
 
@@ -161,15 +210,15 @@ function conditions() {
 function renderHole() {
   const h = hole();
   $('holeTitle').textContent = h ? `Hole ${h.ref ?? holeIdx + 1}` : (pinHere() ? 'Marked pin' : 'No hole');
-  $('holeSub').textContent = h ? `${h.par ? 'Par ' + h.par : ''}${h.par ? ' · ' : ''}${fmt(h.length)} ${unit()}${h.si ? ' · SI ' + h.si : ''}` : (pinHere() ? 'Distance to your marked pin' : 'Pick a course or mark a pin');
+  $('holeSub').textContent = h ? `${h.par ? 'Par ' + h.par : ''}${h.par && h.length ? ' · ' : ''}${h.length ? `${fmt(h.length)} ${unit()}` : pinHere() ? 'Distance to your marked green' : 'Not on the map: mark the green'}${h.si ? ' · SI ' + h.si : ''}` : (pinHere() ? 'Distance to your marked pin' : 'Pick a course or mark a pin');
   const t = target();
   let d = null;
   if (pos && t?.polygon) d = g.greenDistances(pos, t.polygon);
-  else if (pos && t?.point) { const c = g.haversine(pos, t.point); d = { front: c - 3, center: c, back: c + 3 }; }
+  else if (pos && t?.point) { const c = g.haversine(pos, t.point); d = { front: null, center: c, back: null }; }
   $('dFront').textContent = d ? fmt(d.front) : '–';
   $('dCenter').textContent = d ? fmt(d.center) : '–';
   $('dBack').textContent = d ? fmt(d.back) : '–';
-  const pinD = pos && t?.polygon && pinHere() ? g.haversine(pos, S.pin) : null;
+  const pinD = pos && t?.polygon && pinHere() ? g.haversine(pos, pinHere()) : null;
   if (pinD != null) $('holeSub').textContent += ` · Pin ${fmt(pinD)} ${unit()}`;
   if (d) {
     const pl = g.playsLike({ distance: pinD ?? d.center, ...conditions() });
@@ -234,7 +283,7 @@ function prefillCard() {
   if (!course) return;
   // Always 18 holes so strokes received stay correct, even when OpenStreetMap has gaps.
   S.card = Array.from({ length: 18 }, (_, i) => {
-    const h = course.holes.find((x) => x.ref === i + 1) || course.holes[i];
+    const h = course.holes.find((x) => x.ref === (course.holes.length === 9 ? i % 9 : i) + 1) || course.holes[i];
     return { par: h?.par || 4, si: h?.si || i + 1, gross: null, putts: null, fir: null, gir: null };
   });
   const sis = S.card.map((h) => h.si);
@@ -480,7 +529,7 @@ if (S.fx !== false) startFx();
 let tiltOn = false;
 async function startFx() {
   try {
-    const m = await import('./fx.bundle.js?v=19');
+    const m = await import('./fx.bundle.js?v=20');
     if (!tiltOn) { m.initTilt(); tiltOn = true; }
     fx = m.initFx();
   } catch { document.body.classList.add('fx-off'); }
