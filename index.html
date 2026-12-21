@@ -12,13 +12,13 @@
 <meta name="description" content="Golf GPS, scoring, handicap, putt reads, ball-flight tracking and swing analysis. Free, private, runs in your browser.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <title>Golf Toolkit</title>
 <script>addEventListener('error',function(e){var v=document.getElementById('ver');if(v)v.textContent='Error: '+(e.message||'script')+' '+(e.lineno||'')},true);addEventListener('unhandledrejection',function(e){var v=document.getElementById('ver');if(v)v.textContent='Error: '+(e.reason&&e.reason.message||e.reason)})</script>
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f8a4c"/><path d="M15 29V9l12 5.2L15 19.5" fill="#fff"/><path d="M15 9v20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="17" cy="30.4" rx="8.5" ry="2.6" fill="#0e3b2a" opacity=".55"/><circle cx="24.5" cy="29.4" r="2.1" fill="#fff"/></svg><h1>Golf Toolkit<small id="ver">Play · Score · Practise · v15</small></h1></div>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f8a4c"/><path d="M15 29V9l12 5.2L15 19.5" fill="#fff"/><path d="M15 9v20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="17" cy="30.4" rx="8.5" ry="2.6" fill="#0e3b2a" opacity=".55"/><circle cx="24.5" cy="29.4" r="2.1" fill="#fff"/></svg><h1>Golf Toolkit<small id="ver">Play · Score · Practise · v16</small></h1></div>
   <div class="row" style="margin:0"><button id="fxBtn" class="chip" aria-label="Toggle 3D effects">3D</button><button id="unitBtn" class="chip" aria-label="Switch units">m</button></div>
 </header>
 
@@ -263,7 +263,7 @@
       <p class="muted" style="margin:6px 0 0"><b style="color:#ff9d4d">EST</b> = estimated, not measured. A phone camera sees ball speed, launch angle and direction. Swing speed, spin and roll-out are estimated from your club unless you type them in.</p>
     </div>
     <div class="card">
-      <div class="row"><button id="monCam" class="btn primary">Track a shot with the camera</button></div>
+      <div class="row"><button id="monCam" class="btn primary">Track a shot with the camera</button><button id="monHelp" class="btn">How to use</button></div>
     </div>
     <div class="card" id="linkCard">
       <h3 style="margin:0 0 6px">Link two devices <span id="lnDot" class="lnDot"></span></h3>
@@ -281,6 +281,45 @@
       <div id="monList" class="monList"></div>
       <div class="row" style="margin-top:8px"><button id="monClear" class="btn">Clear session</button></div>
     </div>
+    <details class="card guide" id="monGuide">
+      <summary>How to use the Monitor</summary>
+      <h4>1. Set up the phone</h4>
+      <ol>
+        <li>Stand the iPhone on a tripod or prop it up behind the ball, about 5 m (15 ft) back, with the camera at ball height and pointing down the target line. Side on also works.</li>
+        <li>Use a white ball in good light, with a plain background such as grass or sky.</li>
+        <li>Open the <b>Driving range</b> tab. Choose your club, your hand and the phone position. Type the real distance from the phone to the ball. This matters a lot for the numbers.</li>
+      </ol>
+      <h4>2. Track a shot</h4>
+      <ol>
+        <li>Tap <b>Track a shot with the camera</b>, then <b>Open camera</b>.</li>
+        <li>Tap the ball in the picture, then tap <b>Arm</b>.</li>
+        <li>Hit the ball. Keep the phone still. The numbers appear on this tab by themselves.</li>
+        <li>Use the arrows at the top to look at earlier shots, or filter by club.</li>
+      </ol>
+      <h4>3. Use two devices</h4>
+      <ol>
+        <li>On the first device tap <b>Show a code</b> and leave the screen open.</li>
+        <li>On the second device tap <b>Enter a code</b>, type the 4 digits and tap <b>Connect</b>. A green dot shows when they are linked.</li>
+        <li>Every shot now appears on both. Tap <b>Big screen</b> on the iPad to show the readout full screen.</li>
+        <li>If it does not connect on your Wi-Fi, put the iPhone on mobile data.</li>
+      </ol>
+      <h4>4. What the numbers mean</h4>
+      <ul>
+        <li><b>Carry / Total:</b> distance in the air, and including roll. Total is estimated.</li>
+        <li><b>Launch direction:</b> where the ball starts, relative to the target line. + is right, - is left.</li>
+        <li><b>Ball speed, launch angle, apex:</b> measured from the camera video.</li>
+        <li><b>Swing speed, smash factor, spin:</b> estimated from your club unless you type them in. They are marked <b style="color:#ff9d4d">EST</b>.</li>
+        <li><b>Smash factor:</b> ball speed divided by swing speed.</li>
+      </ul>
+      <h4>5. Enter numbers from a real launch monitor</h4>
+      <p>Open <b>Enter a shot from a launch monitor</b> below, type the numbers (speeds in mph) and tap <b>Add shot</b>. Typed numbers show as measured.</p>
+      <h4>6. Good to know</h4>
+      <ul>
+        <li>This is a phone camera, not a radar. Treat the numbers as good guides, not exact readings.</li>
+        <li>Higher camera quality and frame rate help. Choose Full HD or 4K in the Driving range tab.</li>
+        <li>Shots are saved on this device only. <b>Clear session</b> empties the list.</li>
+      </ul>
+    </details>
     <details class="card">
       <summary>Enter a shot from a launch monitor</summary>
       <p class="muted">Use this for numbers from a radar or camera unit. Speeds are in mph. Direction: right is positive, left is negative.</p>
@@ -311,6 +350,6 @@
   <button data-tab="range">Driving<br>range</button>
   <button data-tab="monitor">Monitor</button>
 </nav>
-<script type="module" src="app.js?v=15"></script>
+<script type="module" src="app.js?v=16"></script>
 </body>
 </html>

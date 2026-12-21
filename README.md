@@ -95,3 +95,5 @@ Course data © OpenStreetMap contributors (ODbL). Elevation from Open-Meteo. Pos
 
 ### Linking two devices
 In the Monitor tab, tap **Show a code** on one device and **Enter a code** on the other. Shots from either device appear on both. Use **Big screen** on the iPad to show the readout full screen. Pairing uses the free public PeerJS broker; after that the devices talk directly. Only shot numbers are sent, never video.
+
+The Monitor readout uses the DSEG7 seven-segment font (SIL Open Font License, see `vendor/dseg/LICENSE.txt`). A "How to use" guide is built into the Monitor tab.

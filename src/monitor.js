@@ -1,6 +1,6 @@
 // Launch monitor tab: a nine-number shot readout, a session list and a dispersion plot.
 // Shots come from the Driving range camera or from numbers typed in (for example from a radar unit).
-import { CLUB_PRIORS } from './flight.js?v=15';
+import { CLUB_PRIORS } from './flight.js?v=16';
 
 const MPH = 2.23694;
 const SMASH = { Driver: 1.48, '3W': 1.45, '5W': 1.42, '4i': 1.38, '5i': 1.36, '6i': 1.34, '7i': 1.32, '8i': 1.3, '9i': 1.28, PW: 1.25, GW: 1.22, SW: 1.18, LW: 1.15 };
@@ -43,23 +43,32 @@ export function initMonitor({ S, store, fmt, unit, toM, CLUBS }) {
   $('monClub').innerHTML = CLUBS.map((c) => `<option>${c}</option>`).join('');
   $('mfClub').innerHTML = CLUBS.map((c) => `<option>${c}</option>`).join('');
 
-  const tag = (e) => (e ? '<em>est</em>' : '');
+  const tag = (e) => (e ? '<em>EST</em>' : '');
+  const d1 = (m) => (m == null || Number.isNaN(m) ? '–' : (unit() === 'yd' ? m * 1.09361 : m).toFixed(1));
+  const uTxt = () => (unit() === 'yd' ? 'Y' : 'm');
   function panel(s) {
-    if (!s) { $('monPanel').innerHTML = '<div class="monEmpty">No shot yet.<br>Track one with the camera, or enter one below.</div>'; return; }
-    const dir = s.dir || 0, dTxt = Math.abs(dir) < 0.05 ? '0.0°' : `${Math.abs(dir).toFixed(1)}° ${dir > 0 ? 'R' : 'L'}`;
-    const arrow = Math.abs(dir) < 0.5 ? '↑' : dir > 0 ? '↗' : '↖';
-    const cell = (lbl, val, u, e, cls = '') => `<div class="mc ${cls}"><span>${lbl}</span><b>${val}</b><i>${u}${tag(e)}</i></div>`;
+    if (!s) { $('monPanel').innerHTML = '<div class="dsp"><div class="dspEmpty">No shot yet.<br>Track one with the camera, or enter one below.</div></div>'; $('monMeta').textContent = ''; return; }
+    const dir = s.dir || 0;
+    const [ci, cd] = d1(s.carry).split('.');
+    const dTxt = `${dir > 0.04 ? '+' : dir < -0.04 ? '-' : ''}${Math.abs(dir).toFixed(1)}`;
+    const rot = Math.max(-45, Math.min(45, dir * 5));
+    const n = M.shots.indexOf(s) + 1;
+    const cell = (cls, lbl, val, u, e) => `<div class="dc ${cls}"><span class="dl">${lbl}</span><b class="dv">${val}</b>${u ? `<i class="du">${u}</i>` : ''}${tag(e)}</div>`;
     $('monPanel').innerHTML =
-      `<div class="mc dist"><span>Carry</span><b>${fmt(s.carry)}</b><i>${unit()}</i>` +
-      `<div class="tt"><u>Total</u><b>${fmt(s.total)}</b>${tag(s.est.total)}</div></div>` +
-      cell('Launch direction', `${arrow} ${dTxt}`, '', false, 'dirc') +
-      cell('Swing speed', Math.round(s.swing * MPH), 'mph', s.est.swing) +
-      cell('Ball speed', Math.round(s.ball * MPH), 'mph', s.est.ball) +
-      cell('Smash factor', s.smash.toFixed(2), '', s.est.swing) +
-      cell('Launch angle', s.launch.toFixed(1), '°', false) +
-      cell('Apex', fmt(s.apex), unit(), false) +
-      cell('Spin', Math.round(s.spin), 'rpm', s.est.spin);
-    $('monMeta').textContent = `${s.club} · shot ${M.shots.indexOf(s) + 1} of ${M.shots.length} · ${s.src === 'camera' ? 'camera' : 'typed in'}`;
+      `<div class="dsp"><div class="dhead"><b>Practice</b><span class="dclub">${s.club}</span><span class="dlinkI${link?.connected ? ' on' : ''}">⇄</span><span class="dn">${String(n).padStart(3, '0')}</span></div>` +
+      `<div class="dgrid">` +
+      `<div class="dc dcarry"><span class="dl">Carry<br>Total</span><b class="dv big">${ci}</b><b class="dv mid">.${cd}</b><i class="du">${uTxt()}</i>` +
+      `<div class="dtot"><small>Total</small>${d1(s.total)}${tag(s.est.total)}</div></div>` +
+      `<div class="dc ddir"><span class="dl">Launch Direction</span><b class="dv">${dTxt}</b><i class="du">°</i>` +
+      `<svg class="darrow" viewBox="0 0 24 40" style="transform:rotate(${rot}deg)"><path d="M12 2 L22 16 H15 V38 H9 V16 H2 Z" fill="#fff"/></svg></div>` +
+      cell('dswing', 'Swing', (s.swing * MPH).toFixed(1), 'mph', s.est.swing) +
+      cell('dball', 'Ball', (s.ball * MPH).toFixed(1), 'mph', s.est.ball) +
+      cell('dsmash', 'Smash Factor', s.smash.toFixed(2), '', s.est.swing) +
+      cell('dlaunch', 'Launch Angle', s.launch.toFixed(1), '°', false) +
+      cell('dapex', 'Apex', d1(s.apex), unit() === 'yd' ? 'yd' : 'm', s.est.apex) +
+      cell('dspin', 'Spin', String(Math.round(s.spin)), 'rpm', s.est.spin) +
+      `</div></div>`;
+    $('monMeta').textContent = `${s.club} · shot ${n} of ${M.shots.length} · ${s.src === 'camera' ? 'camera' : 'typed in'}`;
   }
 
   function list() {
@@ -118,12 +127,13 @@ export function initMonitor({ S, store, fmt, unit, toM, CLUBS }) {
     $('lnCodeShow').hidden = !st.code; $('lnCodeShow').textContent = st.code || '';
     $('lnStop').hidden = !['waiting', 'hosting', 'connected'].includes(st.state);
     $('lnDot').className = 'lnDot' + (st.state === 'connected' ? ' on' : '');
+    try { render(); } catch { /* not ready yet */ }
   };
   async function startLink(mode, code) {
     $('lnStatus').textContent = 'Starting…';
     try {
       if (!link) {
-        const mod = await import('../link.bundle.js?v=15');
+        const mod = await import('../link.bundle.js?v=16');
         link = mod.createLink({
           onStatus: lnStatus,
           onData: (d) => {
@@ -156,6 +166,7 @@ export function initMonitor({ S, store, fmt, unit, toM, CLUBS }) {
     b.dataset.arm = '1'; b.textContent = 'Tap again to clear all shots';
     setTimeout(() => { b.textContent = 'Clear session'; delete b.dataset.arm; }, 3500);
   });
+  $('monHelp').addEventListener('click', () => { const g = $('monGuide'); g.open = true; g.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $('monCam').addEventListener('click', () => {
     document.querySelector('nav button[data-tab="range"]').click();
     $('rgModeBall')?.click();

@@ -183,19 +183,6 @@ nav button[data-tab="range"]::before{background-image:url("data:image/svg+xml,%3
 /* launch monitor tab */
 .monCard{background:#0b0f0d;color:#fff;padding:12px}
 .monCard .row select{background:#18201c;color:#fff;border-color:#2a3a32}
-.monPanel{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#2a2f2c;border-radius:12px;overflow:hidden;font-family:"SF Mono",Menlo,Consolas,monospace}
-.mc{background:#050807;padding:26px 8px 8px;position:relative;min-height:104px;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
-.mc>span{position:absolute;left:8px;top:6px;font:700 .68rem -apple-system,system-ui,sans-serif;color:#f2d23a;letter-spacing:.03em}
-.mc b{font-size:clamp(1.7rem,7.4vw,2.4rem);line-height:1;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mc i{display:block;font:normal .75rem -apple-system,sans-serif;color:#9bb3a6;margin-top:4px;min-height:1em}
-.mc em{font:700 .62rem -apple-system,sans-serif;color:#ff9d4d;margin-left:6px;text-transform:uppercase}
-.mc.dist{grid-column:span 2;min-height:150px}
-.mc.dist b{font-size:clamp(3.4rem,15vw,4.8rem)}
-.mc .tt{position:absolute;right:10px;top:6px;text-align:right}
-.mc .tt u{display:block;text-decoration:none;font:700 .68rem -apple-system,sans-serif;color:#f2d23a}
-.mc .tt b{font-size:clamp(1.5rem,6vw,2rem);color:#c8f169}
-.mc.dirc b{font-size:clamp(1.4rem,6vw,1.9rem)}
-.monEmpty{grid-column:span 3;background:#050807;padding:30px 12px;text-align:center;color:#9bb3a6;font:1rem -apple-system,sans-serif}
 .monMeta{margin:8px 2px 0;color:#9bb3a6;font-size:.85rem;text-align:center}
 .monCard .muted{color:#9bb3a6;font-size:.8rem}
 .monAvg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
@@ -217,11 +204,39 @@ body.mon-big{padding-bottom:0;background:#050807}
 body.mon-big main{max-width:none;padding:8px}
 body.mon-big .monCard{margin:0;padding:8px;min-height:calc(100vh - 16px)}
 body.mon-big .monCard .row{display:none}
-body.mon-big .mc{min-height:calc((100vh - 120px) / 3)}
-body.mon-big .mc b{font-size:clamp(2.6rem,9vw,6rem)}
-body.mon-big .mc.dist b{font-size:clamp(5rem,18vw,11rem)}
-body.mon-big .mc .tt b{font-size:clamp(2.4rem,8vw,5rem)}
-body.mon-big .mc.dirc b{font-size:clamp(2rem,7vw,4.5rem)}
-body.mon-big .mc>span,body.mon-big .mc .tt u{font-size:clamp(.8rem,2vw,1.3rem)}
-body.mon-big .mc i{font-size:clamp(.9rem,2vw,1.5rem)}
+
+/* seven-segment launch monitor display */
+@font-face{font-family:"DSEG7";src:url("vendor/dseg/DSEG7Classic-Bold.woff2") format("woff2");font-display:swap}
+.monCard{background:#0b0f0d;padding:10px}
+.dsp{background:#000;border:2px solid #1b1b1b;border-radius:6px;color:#fff;overflow:hidden}
+.dhead{display:flex;white-space:nowrap;align-items:center;gap:12px;padding:6px 10px;border-bottom:1px solid #fff;font:700 1rem -apple-system,system-ui,sans-serif}
+.dhead b{flex:1}.dclub{font:700 1rem -apple-system,system-ui,sans-serif;color:#dce24b}.dn{font:700 1.05rem "DSEG7",monospace;letter-spacing:.04em}
+.dlinkI{color:#555;font-size:1.1rem}.dlinkI.on{color:#4da3ff}
+.dgrid{display:grid;grid-template-columns:repeat(6,1fr)}
+.dc{position:relative;border-right:1px solid #fff;border-bottom:1px solid #fff;min-height:96px;padding:22px 8px 6px;display:flex;align-items:flex-end;gap:5px;min-width:0}
+.dc:nth-child(2),.dc:nth-child(5),.dc:nth-child(8){border-right:0}
+.dc:nth-child(n+6){border-bottom:0}
+.dcarry{grid-column:span 4;min-height:150px;border-bottom:1px solid #fff}
+.ddir{grid-column:span 2;border-right:0;border-bottom:1px solid #fff}
+.dswing,.dball,.dsmash,.dlaunch,.dapex,.dspin{grid-column:span 2}
+.dl{position:absolute;right:8px;top:5px;text-align:right;font:600 .68rem/1.15 -apple-system,system-ui,sans-serif;color:#dce24b}
+.dv{font:700 clamp(1.1rem,4.2vw,1.9rem)/1 "DSEG7",monospace;color:#fff;white-space:nowrap;letter-spacing:.02em}
+.dv.big{font-size:clamp(2.6rem,11vw,4.2rem)}.dv.mid{font-size:clamp(1.5rem,6vw,2.3rem)}
+.du{font:700 .8rem -apple-system,sans-serif;color:#fff;align-self:flex-end;margin-bottom:4px;font-style:normal}
+.dc em{position:absolute;right:8px;bottom:6px;font:700 .6rem -apple-system,sans-serif;color:#ff9d4d;font-style:normal}
+.dtot{position:absolute;left:8px;top:6px;display:flex;align-items:baseline;gap:6px;font:700 clamp(1rem,3.6vw,1.5rem) "DSEG7",monospace;color:#c8f169}.dtot small{font:700 .68rem -apple-system,sans-serif;color:#dce24b}
+.dtot em{position:static;margin-left:6px}
+.darrow{position:absolute;right:10px;bottom:8px;width:22px;height:38px;transform-origin:50% 60%}
+.dspin .dv{font-size:clamp(1.1rem,4vw,1.8rem)}
+.dspEmpty{padding:40px 12px;text-align:center;color:#9bb3a6;font:1rem -apple-system,sans-serif}
+body.mon-big .monCard{padding:6px}
+body.mon-big .dc{min-height:calc((100vh - 130px) / 3.6);padding-top:30px}
+body.mon-big .dcarry{min-height:calc((100vh - 130px) / 2.4)}
+body.mon-big .dv{font-size:clamp(2rem,6.4vw,5.2rem)}
+body.mon-big .dv.big{font-size:clamp(4rem,14vw,10rem)}body.mon-big .dv.mid{font-size:clamp(2.4rem,8vw,6rem)}
+body.mon-big .dl{font-size:clamp(.8rem,2vw,1.4rem)}body.mon-big .du{font-size:clamp(1rem,2.4vw,1.7rem)}
+body.mon-big .dtot{font-size:clamp(1.6rem,4.4vw,3.4rem)}body.mon-big .dtot small{font-size:clamp(.8rem,2vw,1.4rem)}
+body.mon-big .dhead{font-size:clamp(1rem,2.5vw,1.8rem)}body.mon-big .dn,
+body.mon-big .darrow{width:40px;height:68px}
 body.mon-big .monCard .muted{display:none}
+.guide h4{margin:14px 0 4px;font-size:1.05rem}.guide p,.guide li{font-size:1rem;line-height:1.45}.guide ol,.guide ul{padding-left:1.3em;margin:4px 0}
