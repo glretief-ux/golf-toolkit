@@ -255,10 +255,25 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag }) {
       if (r.landmarks && r.landmarks[0]) frames.push({ t, p: r.landmarks[0].map((q) => ({ x: q.x, y: q.y, v: q.visibility })), w: r.worldLandmarks && r.worldLandmarks[0] });
       if (i % 5 === 0) swStatus(`Reading your swing… ${Math.round((100 * i) / total)}%`);
     }
-    URL.revokeObjectURL(url);
-    if (frames.length < 12) { swStatus('No golfer found in the video. Stand fully in frame, in good light.', true); return; }
+    if (frames.length < 12) { URL.revokeObjectURL(url); swStatus('No golfer found in the video. Stand fully in frame, in good light.', true); return; }
     const aspect = v.videoWidth / v.videoHeight;
-    const res = analyseSwing(frames, { view: R.set.swingView, hand: R.set.hand, aspect });
+    const opts = { view: R.set.swingView, hand: R.set.hand, aspect };
+    let res = analyseSwing(frames, opts);
+    // Second pass: re-read the moments around impact at up to 240 frames a second (helps high-frame-rate clips).
+    if (!res.error && v.duration < 30) {
+      try {
+        swStatus('Refining the impact moment…');
+        const t0 = Math.max(0, res.times.impact - 0.12), t1 = Math.min(v.duration - 0.01, res.times.impact + 0.08), extra = [];
+        for (let t = t0; t <= t1; t += 1 / 240) {
+          await new Promise((r2) => { v.onseeked = r2; v.currentTime = t; });
+          const r = lm.detect(v);
+          if (r.landmarks && r.landmarks[0]) extra.push({ t, p: r.landmarks[0].map((q) => ({ x: q.x, y: q.y, v: q.visibility })), w: r.worldLandmarks && r.worldLandmarks[0] });
+        }
+        const merged = frames.concat(extra).sort((a, b) => a.t - b.t).filter((f, i, a) => i === 0 || f.t - a[i - 1].t > 1e-4);
+        const fine = analyseSwing(merged, opts);
+        if (!fine.error) { res = fine; frames.length = 0; frames.push(...merged); }
+      } catch { /* keep the first result */ }
+    }
     if (res.error) { swStatus(res.error, true); return; }
     swing = { res, frames, aspect };
     renderSwing();
