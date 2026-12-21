@@ -1,0 +1,25 @@
+name: Watch shortcuts
+# Signs the Apple Watch shortcuts, so an iPhone accepts them.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [watch/make_shortcuts.py, .github/workflows/shortcuts.yml]
+permissions:
+  contents: write
+jobs:
+  sign:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sw_vers
+          python3 watch/make_shortcuts.py unsigned
+          for f in unsigned/*.shortcut; do
+            n=$(basename "$f" .shortcut); plutil -lint "$f"
+            shortcuts sign --mode anyone --input "$f" --output "watch/shortcuts/${n// /-}.shortcut" 2>&1 | tail -3
+          done
+          ls -la watch/shortcuts; for f in watch/shortcuts/*.shortcut; do head -c 4 "$f"; echo; done
+          rm -rf unsigned; git add watch/shortcuts; git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Sign the watch shortcuts"
+          git pull -q --rebase && git push
