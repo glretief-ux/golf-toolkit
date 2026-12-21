@@ -266,7 +266,7 @@ body.mon-big #monitor{display:block}
 .dc>em{right:auto;bottom:auto;left:8px;top:6px}
 .row>#courseGo{flex:0 0 auto}
 nav button.on::after{bottom:-2px}
-@media (max-width:480px){h1 small{letter-spacing:.06em;white-space:nowrap}.dc>em{left:6px;top:5px;font-size:.58rem}}
+@media (max-width:480px){h1 small{letter-spacing:.02em;font-size:.56rem;white-space:nowrap}header{padding-left:12px;padding-right:12px}header .row{gap:6px}.chip{padding:6px 11px}.dc>em{left:6px;top:5px;font-size:.58rem}}
 @media (min-width:900px){
   #play>.card:first-child{grid-column:1/-1}
   #perfCard{grid-row:span 2}

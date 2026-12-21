@@ -1,9 +1,9 @@
-import * as g from './src/core.js?v=17';
-import { initMonitor } from './src/monitor.js?v=17';
-import { initRange } from './src/range.js?v=17';
-import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=17';
-import { CLUBS, cleanBackup } from './src/backup.js?v=17';
-import { keepAwake } from './src/wake.js?v=17';
+import * as g from './src/core.js?v=18';
+import { initMonitor } from './src/monitor.js?v=18';
+import { initRange } from './src/range.js?v=18';
+import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=18';
+import { CLUBS, cleanBackup } from './src/backup.js?v=18';
+import { keepAwake } from './src/wake.js?v=18';
 
 const $ = (id) => document.getElementById(id);
 
@@ -477,7 +477,7 @@ if (S.fx !== false) startFx();
 let tiltOn = false;
 async function startFx() {
   try {
-    const m = await import('./fx.bundle.js?v=17');
+    const m = await import('./fx.bundle.js?v=18');
     if (!tiltOn) { m.initTilt(); tiltOn = true; }
     fx = m.initFx();
   } catch { document.body.classList.add('fx-off'); }
