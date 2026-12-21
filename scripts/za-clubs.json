@@ -2,7 +2,10 @@
 {
 "name": "Avion Park",
 "prov": "Gauteng",
-"holes": 9
+"holes": 9,
+"near": [
+"Kempton Park"
+]
 },
 {
 "name": "Cullinan",
@@ -78,7 +81,7 @@
 "name": "Eye of Africa",
 "prov": "Gauteng",
 "holes": 18,
-"also": [
+"near": [
 "Eikenhof"
 ]
 },
@@ -91,7 +94,7 @@
 "name": "Goldfields West",
 "prov": "Gauteng",
 "holes": 18,
-"also": [
+"near": [
 "Carletonville"
 ]
 },
@@ -105,7 +108,7 @@
 "prov": "Gauteng",
 "holes": 18,
 "also": [
-"Johannesburg"
+"Blue Course"
 ]
 },
 {
@@ -238,7 +241,7 @@
 "name": "Pollak Park",
 "prov": "Gauteng",
 "holes": 18,
-"also": [
+"near": [
 "Selcourt"
 ]
 },
@@ -257,7 +260,9 @@
 "prov": "Gauteng",
 "holes": 18,
 "also": [
-"Serengeti",
+"Serengeti"
+],
+"near": [
 "Kempton Park"
 ]
 },
@@ -270,7 +275,7 @@
 "name": "State Mines",
 "prov": "Gauteng",
 "holes": 18,
-"also": [
+"near": [
 "Brakpan"
 ]
 },
@@ -291,8 +296,9 @@
 "name": "Blair Atholl",
 "prov": "Gauteng",
 "holes": 18,
-"also": [
-"Lanseria"
+"near": [
+"Lanseria",
+"Centurion"
 ]
 },
 {
@@ -431,7 +437,7 @@
 "name": "Swartklip",
 "prov": "Limpopo",
 "holes": 9,
-"also": [
+"near": [
 "Northam"
 ]
 },
@@ -452,7 +458,7 @@
 "name": "Elements",
 "prov": "Limpopo",
 "holes": 18,
-"also": [
+"near": [
 "Bela-Bela"
 ]
 },
@@ -460,7 +466,7 @@
 "name": "Euphoria",
 "prov": "Limpopo",
 "holes": 18,
-"also": [
+"near": [
 "Mookgophong"
 ]
 },
@@ -479,8 +485,10 @@
 "prov": "Limpopo",
 "holes": 18,
 "also": [
-"Lephalale",
 "Mogol"
+],
+"near": [
+"Lephalale"
 ]
 },
 {
@@ -497,7 +505,7 @@
 "name": "Zebula",
 "prov": "Limpopo",
 "holes": 18,
-"also": [
+"near": [
 "Bela-Bela"
 ]
 },
@@ -558,7 +566,7 @@
 "name": "Kambaku",
 "prov": "Mpumalanga",
 "holes": 9,
-"also": [
+"near": [
 "Komatipoort"
 ]
 },
@@ -576,7 +584,7 @@
 "name": "Kruger Lodge",
 "prov": "Mpumalanga",
 "holes": 9,
-"also": [
+"near": [
 "Skukuza"
 ]
 },
@@ -644,7 +652,7 @@
 "name": "Leopard Creek",
 "prov": "Mpumalanga",
 "holes": 18,
-"also": [
+"near": [
 "Malelane"
 ]
 },
@@ -673,7 +681,7 @@
 "name": "Walker Park",
 "prov": "Mpumalanga",
 "holes": 18,
-"also": [
+"near": [
 "Evander"
 ]
 },
@@ -714,7 +722,7 @@
 "name": "Landboukollege",
 "prov": "North West",
 "holes": 9,
-"also": [
+"near": [
 "Potchefstroom"
 ]
 },
@@ -939,7 +947,9 @@
 "prov": "Free State",
 "holes": 9,
 "also": [
-"Tempe",
+"Tempe"
+],
+"near": [
 "Brandwag"
 ]
 },
@@ -1003,7 +1013,7 @@
 "name": "Harrismith",
 "prov": "Free State",
 "holes": 18,
-"also": [
+"near": [
 "Intabazwe",
 "Phuthaditjhaba"
 ]
@@ -1012,7 +1022,7 @@
 "name": "Heron Banks",
 "prov": "Free State",
 "holes": 18,
-"also": [
+"near": [
 "Sasolburg"
 ]
 },
@@ -1030,7 +1040,7 @@
 "name": "Maccauvlei",
 "prov": "Free State",
 "holes": 18,
-"also": [
+"near": [
 "Vereeniging"
 ]
 },
@@ -1052,7 +1062,9 @@
 "prov": "Free State",
 "holes": 18,
 "also": [
-"Schoemanpark",
+"Schoemanpark"
+],
+"near": [
 "Bloemfontein"
 ]
 },
@@ -1060,7 +1072,7 @@
 "name": "Vaal de Grace",
 "prov": "Free State",
 "holes": 18,
-"also": [
+"near": [
 "Parys"
 ]
 },
@@ -1079,6 +1091,9 @@
 "prov": "Northern Cape",
 "holes": 9,
 "also": [
+"Aggeneys"
+],
+"near": [
 "Aggeneys"
 ]
 },
@@ -1222,7 +1237,7 @@
 "name": "Boschenmeer",
 "prov": "Western Cape",
 "holes": 9,
-"also": [
+"near": [
 "Suider-Paarl"
 ]
 },
@@ -1270,7 +1285,7 @@
 "name": "Hex Valley",
 "prov": "Western Cape",
 "holes": 9,
-"also": [
+"near": [
 "De Doorns"
 ]
 },
@@ -1339,7 +1354,7 @@
 "name": "Theewaterskloof",
 "prov": "Western Cape",
 "holes": 9,
-"also": [
+"near": [
 "Villiersdorp"
 ]
 },
@@ -1382,7 +1397,7 @@
 "name": "Dolphin Creek",
 "prov": "Western Cape",
 "holes": 9,
-"also": [
+"near": [
 "Groot-Brakrivier",
 "Great Brak River"
 ]
@@ -1645,7 +1660,7 @@
 "name": "Amphitheatre",
 "prov": "KwaZulu-Natal",
 "holes": 9,
-"also": [
+"near": [
 "Bergville"
 ]
 },
@@ -1658,9 +1673,8 @@
 "name": "Bosch Hoek",
 "prov": "KwaZulu-Natal",
 "holes": 9,
-"also": [
-"Balgowan",
-"Mooirivier"
+"near": [
+"Balgowan"
 ]
 },
 {
@@ -1743,7 +1757,7 @@
 "name": "Monks Cowl",
 "prov": "KwaZulu-Natal",
 "holes": 9,
-"also": [
+"near": [
 "Champagne Castle"
 ]
 },
@@ -1807,7 +1821,7 @@
 "name": "Umfolozi",
 "prov": "KwaZulu-Natal",
 "holes": 9,
-"also": [
+"near": [
 "Mtubatuba"
 ]
 },
@@ -1861,7 +1875,7 @@
 "name": "Drakensberg Gardens",
 "prov": "KwaZulu-Natal",
 "holes": 18,
-"also": [
+"near": [
 "Bushmans Nek Holiday Resort"
 ]
 },
@@ -1934,7 +1948,7 @@
 "name": "Prince's Grant",
 "prov": "KwaZulu-Natal",
 "holes": 18,
-"also": [
+"near": [
 "Blythedale Beach"
 ]
 },
@@ -1970,7 +1984,7 @@
 "name": "Simbithi",
 "prov": "KwaZulu-Natal",
 "holes": 18,
-"also": [
+"near": [
 "Ballito"
 ]
 },
@@ -2003,7 +2017,7 @@
 "name": "Vulintaba",
 "prov": "KwaZulu-Natal",
 "holes": 18,
-"also": [
+"near": [
 "Newcastle"
 ]
 },
@@ -2016,8 +2030,8 @@
 "name": "Zimbali",
 "prov": "KwaZulu-Natal",
 "holes": 18,
-"also": [
-"Ballito"
+"near": [
+"Zimbali Estate"
 ]
 },
 {
@@ -2171,7 +2185,7 @@
 "name": "Langkloof",
 "prov": "Eastern Cape",
 "holes": 9,
-"also": [
+"near": [
 "Joubertina"
 ]
 },
@@ -2179,7 +2193,7 @@
 "name": "Sardinia Bay",
 "prov": "Eastern Cape",
 "holes": 9,
-"also": [
+"near": [
 "Port Elizabeth",
 "Gqeberha"
 ]
@@ -2210,6 +2224,9 @@
 "prov": "Eastern Cape",
 "holes": 9,
 "also": [
+"Humansdorp"
+],
+"near": [
 "Humansdorp"
 ]
 },
@@ -2277,9 +2294,10 @@
 "name": "St Francis Links",
 "prov": "Eastern Cape",
 "holes": 18,
-"also": [
+"near": [
 "St Francis Bay",
-"Saint Francis Bay"
+"Saint Francis Bay",
+"St. Francis Bay"
 ]
 },
 {

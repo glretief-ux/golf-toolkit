@@ -27,7 +27,7 @@ const inside = (p, o) => o.g.type !== 'Point' && p[0] >= o.b[0] && p[0] <= o.b[2
 const edge = (p, o) => Math.min(...rings(o.g).flatMap((r) => r.map((q) => km(p, q))));
 for (const k of Object.keys(feats)) for (const o of feats[k]) { o.b = box(o.g); o.c = mid(o.b); }
 
-const NOT = /\bmini|putt|adventure golf|driving range|virtual|simulator|indoor|academy|\bshop|store|disc golf|frisbee|abandoned|disused|closed|golf bar|club ?house|golfvilla|world of golf|golf village|creek golf range/i;
+const NOT = /\bmini|putt|adventure golf|driving range|virtual|simulator|indoor|academy|\bshop|store|disc golf|frisbee|abandoned|disused|closed|golf bar|club ?house|golfvilla|world of golf|golf village|midrange|cozinha|augasta/i;
 let courses = feats.course.filter((o) => !NOT.test(o.t.name || '') && !/disc_golf|miniature/.test(o.t.sport || ''));
 // the same course drawn twice (a point next to an outline, or an outline inside another with the same name)
 const key = (n) => (n || '').toLowerCase().replace(/\b(the|golf|course|club|country|estate|and|&)\b|[^a-z0-9]/g, '');
@@ -52,7 +52,7 @@ let joined = 0;
 for (const o of [...kept].filter(piece)) {
   const host = kept.filter((q) => q !== o && q.g.type !== 'Point' && km(o.c, q.c) < 3)
     .map((q) => [Math.min(edge(o.c, q), ...rings(o.g)[0].filter((_, i, r) => i % Math.ceil(r.length / 12) === 0).map((p) => edge(p, q))), q])
-    .filter(([d, q]) => d < (piece(q) ? 0.35 : 0.15)).sort((x, y) => x[0] - y[0])[0]?.[1];
+    .filter(([d, q]) => d < (piece(q) ? 0.6 : 0.15)).sort((x, y) => x[0] - y[0])[0]?.[1];
   if (!host) continue;
   const all = [...rings(host.g), ...rings(o.g)];
   host.g = { type: 'MultiPolygon', coordinates: all.map((r) => [r]) }; host.b = box(host.g); host.c = mid(host.b);
@@ -91,14 +91,16 @@ for (const strict of [true, false]) for (const c of clubs) {
 }
 for (const c of clubs) {
   if (c.done) continue;
-  const names = [c.name, ...(c.also || [])].map((x) => x.replace(/\W/g, '').toLowerCase());
-  const also = new Set((c.also || []).map((x) => x.replace(/\W/g, '').toLowerCase()));
+  const names = [c.name, ...(c.also || []), ...(c.near || [])].map((x) => x.replace(/\W/g, '').toLowerCase());
+  const also = new Set([...(c.also || []), ...(c.near || [])].map((x) => x.replace(/\W/g, '').toLowerCase()));
   c.towns = PLACES.filter((p) => { const pn = placeNames(p); return pn.some((n) => names.includes(n)) && (pn.some((n) => also.has(n)) || feats.prov.some((q) => (q.t['name:en'] || q.t.name) === c.prov && inside(p.c, q))); })
     .sort((x, y) => weight[x.t.place] - weight[y.t.place]);
   c.town = c.towns[0];
 }
 const open = kept.filter((o) => !o.club && !o.t.name && o.prov);
-const pairs = clubs.filter((c) => !c.done && c.town).flatMap((c) => open.map((o) => [Math.min(...c.towns.map((p) => km(o.c, p.c))), c, o])).filter(([d]) => d < 12).sort((x, y) => x[0] - y[0]);
+const full = (o) => o.parts.filter((f) => f.t.golf === 'hole').length >= 9;
+const pairs = clubs.filter((c) => !c.done && c.town).flatMap((c) => open.map((o) => [Math.min(...c.towns.map((p) => km(o.c, p.c))), c, o])).filter(([d]) => d < 12)
+  .sort((x, y) => x[0] - (full(x[2]) ? 2 : 0) - y[0] + (full(y[2]) ? 2 : 0)); // a fully mapped course is more likely to be the club
 for (const [d, c, o] of pairs) {
   if (c.done || o.club) continue;
   // sure when it is close to the town, or when it is the only candidate for the only club there
@@ -137,8 +139,8 @@ for (const o of kept) {
   const e = { id, name, town, prov: prov.t['name:en'] || prov.t.name, lat: +o.c[1].toFixed(5), lon: +o.c[0].toFixed(5), holes, greens };
   if (o.t.alt_name || o.t.old_name) e.alt = [o.t.alt_name, o.t.old_name].filter(Boolean).join(' ');
   const of = o.club?.holes || +o.t.holes; if (of) e.of = of;
-  if (o.club && !same(key(o.club.name), key(name))) e.alt = [e.alt, o.club.name].filter(Boolean).join(' ');
-  if (o.approx) e.approx = 1;
+  if (o.club && !o.maybe && !name.toLowerCase().includes(o.club.name.toLowerCase())) e.alt = [e.alt, o.club.name].filter(Boolean).join(' ');
+  if (o.approx) e.approx = 1; else if (o.club && !o.maybe && o.club.also) e.alt = [e.alt, ...o.club.also].filter(Boolean).join(' ');
   if (o.maybe) e.maybe = o.maybe;
   if (!o.t.name) e.unnamed = 1;
   index.push(e);
