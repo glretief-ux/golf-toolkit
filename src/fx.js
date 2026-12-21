@@ -95,6 +95,11 @@ export function initFx() {
   document.body.appendChild(canvas);
 
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+  // iOS drops the oldest WebGL context when another part of the page (camera, pose model) asks for one.
+  // Three.js lets the browser restore it; if that does not happen soon, ask the app to rebuild the icons.
+  let lostSince = 0, disposed = false;
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lostSince = performance.now(); });
+  canvas.addEventListener('webglcontextrestored', () => { lostSince = 0; try { layout(); } catch { /* ignore */ } });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
@@ -162,7 +167,7 @@ export function initFx() {
     }
   }
   addEventListener('pointerdown', (e) => {
-    if (!enabled) return;
+    if (!enabled || disposed) return;
     const t = e.target.closest?.('button, .btn, summary, .tap');
     if (!t) return;
     if (!t.closest('nav')) burst(e.clientX, e.clientY, 10);
@@ -174,8 +179,9 @@ export function initFx() {
   let enabled = true, last = 0, running = true, active = 'play';
   const timer = new THREE.Timer();
   function frame(t) {
-    if (!running) return;
+    if (!running || disposed) return;
     requestAnimationFrame(frame);
+    if (lostSince && t - lostSince > 1500) { disposed = true; dispatchEvent(new Event('fx-rebuild')); return; }
     if (t - last < 33) return;
     timer.update(t);
     const dt = Math.min(timer.getDelta(), 0.1); last = t;
@@ -213,6 +219,7 @@ export function initFx() {
   return {
     setEnabled(v) { enabled = v; canvas.style.display = v ? '' : 'none'; document.body.classList.toggle('fx-off', !v); if (v) layout(); },
     burst,
+    dispose() { disposed = true; running = false; canvas.remove(); try { renderer.dispose(); } catch { /* ignore */ } },
   };
 }
 

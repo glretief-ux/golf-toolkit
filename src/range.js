@@ -228,7 +228,7 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag }) {
     const fileset = await vision.FilesetResolver.forVisionTasks(MP_BASE + 'wasm');
     const modelAssetPath = await loadModelBlob();
     const make = (delegate) => vision.PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath, delegate }, runningMode: 'IMAGE', numPoses: 1 });
-    try { landmarker = await make('GPU'); } catch { landmarker = await make('CPU'); }
+    landmarker = await make('CPU'); // the GPU delegate takes a WebGL context from the 3D tab icons on iPhone and iPad
     return landmarker;
   }
 

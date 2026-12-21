@@ -398,13 +398,16 @@ let fx = null;
 document.body.dataset.tab = 'play';
 document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => { document.body.dataset.tab = b.dataset.tab; }));
 if (S.fx !== false) startFx();
+let tiltOn = false;
 async function startFx() {
   try {
     const m = await import('./fx.bundle.js');
-    m.initTilt();
+    if (!tiltOn) { m.initTilt(); tiltOn = true; }
     fx = m.initFx();
   } catch { document.body.classList.add('fx-off'); }
 }
+// The browser can take the 3D icons' graphics context away (for example while the camera or pose model runs). Rebuild them.
+addEventListener('fx-rebuild', () => { fx?.dispose(); fx = null; if (S.fx !== false) setTimeout(startFx, 300); });
 $('fxBtn').addEventListener('click', async () => {
   S.fx = S.fx === false; store.save();
   if (S.fx === false) { fx?.setEnabled(false); document.body.classList.add('fx-off'); }
