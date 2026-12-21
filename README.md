@@ -40,6 +40,7 @@ It works offline after the first load. Course search and elevation need a connec
 | **Putt** | Simulated putt read from length, stimp and slope, with slope measured by the phone's motion sensors |
 | **Bag** | Average and spread by club, shot dispersion chart, club for a distance |
 | **Driving range** | Camera ball tracking with a physics fit (speed, launch, start line, curve, carry, apex), and camera swing analysis (tempo, turn, sway, posture, score, tips) |
+| **Monitor** | Launch-monitor style readout: carry and total, launch direction, swing and ball speed, smash factor, launch angle, apex, spin. Fed by the Driving range camera or typed in from a radar unit, with a session list, averages and a dispersion plot. Unmeasured values are marked EST |
 | **MCP** | 13 tools for agents |
 
 ### How it compares

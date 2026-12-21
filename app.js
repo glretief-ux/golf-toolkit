@@ -1,4 +1,5 @@
 import * as g from './src/core.js';
+import { initMonitor } from './src/monitor.js';
 import { initRange } from './src/range.js';
 import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js';
 
@@ -36,6 +37,7 @@ document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click
   window.scrollTo(0, 0);
   if (b.dataset.tab === 'bag') renderBag();
   if (b.dataset.tab === 'hcap') renderIndex();
+  if (b.dataset.tab === 'monitor') monitor.render();
 }));
 $('unitBtn').addEventListener('click', () => { S.units = S.units === 'm' ? 'yd' : 'm'; store.save(); renderAll(); });
 
@@ -390,7 +392,8 @@ function renderAll() {
   renderHole(); renderCard(); renderIndex(); renderPutt(); renderBag();
 }
 fillClubSelects(); renderAll(); renderWarm();
-const range = initRange({ S, store, fmt, unit, toM, CLUBS, renderBag });
+const monitor = initMonitor({ S, store, fmt, unit, toM, CLUBS });
+const range = initRange({ S, store, fmt, unit, toM, CLUBS, renderBag, onShot: (f, club) => monitor.addCameraShot(f, club) });
 $('unitBtn').addEventListener('click', () => { document.querySelectorAll('.rgUnit').forEach((e) => { e.textContent = unit(); }); $('rgDist').value = Math.round(S.units === 'yd' ? (S.range.dist || 5) * 1.09361 : (S.range.dist || 5)); });
 
 /* ---------- 3D effects (three.js, optional) ---------- */

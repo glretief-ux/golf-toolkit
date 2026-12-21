@@ -11,7 +11,7 @@ const MODEL_URLS = [
   'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task',
 ];
 
-export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag }) {
+export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag, onShot }) {
   const R = { set: Object.assign({ club: '7i', hand: 'right', view: 'behind', dist: 5, fov: 65, mode: 'ball', swingView: 'face', quality: '1080' }, S.range || {}) };
   S.range = R.set;
   const persist = () => { S.range = R.set; store.save(); };
@@ -143,7 +143,8 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag }) {
     last = { fit, pts, camera };
     window.__rgLast = { pts, ball, procW, procH };
     showResult(fit);
-    status('Shot read. Estimates only, see the notes below.');
+    try { onShot?.(fit, R.set.club); } catch { /* the Monitor tab is optional */ }
+    status('Shot read and added to the Monitor tab. Estimates only, see the notes below.');
     stopCamera();
   }
 

@@ -2,7 +2,7 @@
 // One transparent WebGL canvas covers the screen; the camera maps 1 world unit to 1 CSS pixel at z = 0.
 import * as THREE from 'three';
 
-const COLORS = { play: 0x7bd62f, score: 0xff8a1f, hcap: 0xffc800, putt: 0x18c8e8, bag: 0xff3fa4, range: 0x9b6bff };
+const COLORS = { play: 0x7bd62f, score: 0xff8a1f, hcap: 0xffc800, putt: 0x18c8e8, bag: 0xff3fa4, range: 0x9b6bff, monitor: 0x2bd9a0 };
 const CONFETTI = [0xc8f169, 0xff8a1f, 0xffc800, 0x18c8e8, 0xff3fa4, 0x9b6bff, 0xffffff];
 
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.15, ...o });
@@ -69,6 +69,17 @@ const ICONS = {
     const tip = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14), mat(0xff3fa4));
     tip.position.copy(pts[24]);
     g.add(tee, ball, trail, tip); return g;
+  },
+  monitor() { // launch monitor: a dark slab with a glowing readout, standing on a kickstand
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.2, 0.14), mat(0x5b6b64, { roughness: 0.35, metalness: 0.3 }));
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.5, 0.02), new THREE.MeshBasicMaterial({ color: COLORS.monitor }));
+    screen.position.set(0, -0.25, 0.08);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.08, 0.02), new THREE.MeshBasicMaterial({ color: 0xffc800 }));
+    bar.position.set(0, 0.2, 0.08);
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.0, 0.06), mat(0xd23b3b));
+    stand.position.set(0, -0.05, -0.2); stand.rotation.x = 0.35;
+    g.add(stand, body, screen, bar); g.scale.setScalar(0.95); return g;
   },
   bag() { // golf bag with clubs
     const g = new THREE.Group();
