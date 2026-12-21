@@ -104,3 +104,26 @@ test('overpass parsing assigns green to hole', () => {
   assert.ok(c.holes[0].green);
   assert.equal(c.hazards.length, 1);
 });
+
+test('roundStats and focusAreas', async () => {
+  const { roundStats, focusAreas } = await import('../src/core.js');
+  const h = (par, gross, putts, fir, gir) => ({ par, gross, putts, fir, gir });
+  const rounds = [{ holes: [h(4, 5, 2, true, false), h(3, 3, 2, null, true), h(5, 8, 3, false, false), h(4, 4, 1, true, true)] }, { diff: 10 }];
+  const s = roundStats(rounds);
+  assert.equal(s.rounds, 1); assert.equal(s.holes, 4);
+  assert.equal(s.avgGross, 20); assert.equal(s.avgToPar, 4);
+  assert.equal(s.firPct, 200 / 3); assert.equal(s.girPct, 50);
+  assert.equal(s.putts, 8); assert.equal(s.puttsPerGir, 1.5);
+  assert.equal(s.dist.par, 2); assert.equal(s.dist.double, 1);
+  assert.equal(s.scrambling, 0);
+  assert.ok(focusAreas(s).length >= 1);
+  assert.equal(roundStats([]).rounds, 0);
+});
+
+test('blank fairways and greens count as misses once any are marked', async () => {
+  const { roundStats } = await import('../src/core.js');
+  const h = (par, gross, gir) => ({ par, gross, putts: 2, fir: null, gir });
+  const s = roundStats([{ holes: [h(4, 4, true), h(4, 5, null), h(3, 3, null), h(5, 5, true)] }]);
+  assert.equal(s.girPct, 50);
+  assert.equal(roundStats([{ holes: [h(4, 4, null)] }]).girPct, null);
+});

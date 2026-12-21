@@ -298,3 +298,56 @@ export function recommendClub(distance, bag) {
 export function round1(x) {
   return Math.round(x * 10) / 10;
 }
+
+/* ---------- performance statistics from saved rounds ---------- */
+// rounds: [{ holes: [{par, gross, putts?, fir?, gir?}] }]. Rounds without hole data are skipped.
+export function roundStats(rounds) {
+  const rs = rounds.filter((r) => Array.isArray(r.holes) && r.holes.some((h) => h.gross != null));
+  const out = { rounds: rs.length, holes: 0, avgGross: null, avgToPar: null, dist: { eagle: 0, birdie: 0, par: 0, bogey: 0, double: 0 }, byPar: {}, putts: null, firPct: null, girPct: null, puttsPerGir: null, scrambling: null };
+  if (!rs.length) return out;
+  let gross = 0, toPar = 0, pRounds = 0, pSum = 0, fOk = 0, fAll = 0, gOk = 0, gAll = 0, gp = 0, gpN = 0, sOk = 0, sAll = 0;
+  const bp = { 3: [0, 0], 4: [0, 0], 5: [0, 0] };
+  for (const r of rs) {
+    let rg = 0, rp = 0, rPutts = 0, allPutts = true;
+    // If a round has any fairway or green marked, holes left blank count as missed.
+    const anyFir = r.holes.some((h) => h.fir != null), anyGir = r.holes.some((h) => h.gir != null);
+    for (const raw of r.holes) {
+      if (raw.gross == null) continue;
+      const h = { ...raw, fir: raw.fir ?? (anyFir ? false : null), gir: raw.gir ?? (anyGir ? false : null) };
+      out.holes++; rg += h.gross; rp += h.par;
+      const d = h.gross - h.par;
+      if (d <= -2) out.dist.eagle++; else if (d === -1) out.dist.birdie++; else if (d === 0) out.dist.par++; else if (d === 1) out.dist.bogey++; else out.dist.double++;
+      if (bp[h.par]) { bp[h.par][0] += d; bp[h.par][1]++; }
+      if (h.putts == null) allPutts = false; else rPutts += h.putts;
+      if (h.par > 3 && h.fir != null) { fAll++; if (h.fir) fOk++; }
+      if (h.gir != null) {
+        gAll++; if (h.gir) { gOk++; if (h.putts != null) { gp += h.putts; gpN++; } }
+        else { sAll++; if (d <= 0) sOk++; }
+      }
+    }
+    gross += rg; toPar += rg - rp;
+    if (allPutts && r.holes.every((h) => h.gross != null)) { pRounds++; pSum += rPutts; }
+  }
+  out.avgGross = gross / rs.length; out.avgToPar = toPar / rs.length;
+  for (const k of [3, 4, 5]) out.byPar[k] = bp[k][1] ? bp[k][0] / bp[k][1] : null;
+  out.putts = pRounds ? pSum / pRounds : null;
+  out.firPct = fAll ? (100 * fOk) / fAll : null;
+  out.girPct = gAll ? (100 * gOk) / gAll : null;
+  out.puttsPerGir = gpN ? gp / gpN : null;
+  out.scrambling = sAll ? (100 * sOk) / sAll : null;
+  return out;
+}
+
+// Plain-language pointers taken only from the player's own numbers.
+export function focusAreas(st) {
+  const tips = [];
+  if (!st.holes) return tips;
+  const worst = [3, 4, 5].filter((k) => st.byPar[k] != null).sort((a, b) => st.byPar[b] - st.byPar[a])[0];
+  if (worst) tips.push(`You lose the most strokes on par ${worst}s (${st.byPar[worst] >= 0 ? '+' : ''}${st.byPar[worst].toFixed(2)} a hole against par).`);
+  if (st.dist.double / st.holes > 0.12) tips.push(`Doubles or worse on ${Math.round((100 * st.dist.double) / st.holes)}% of holes. Playing the safe side of trouble saves the most.`);
+  if (st.putts != null && st.putts > 33) tips.push(`${st.putts.toFixed(1)} putts a round. Lag putting inside 10 m is the fastest gain.`);
+  if (st.girPct != null && st.girPct < 25) tips.push(`Greens in regulation ${Math.round(st.girPct)}%. Approach distance control comes before anything else.`);
+  if (st.firPct != null && st.firPct < 40) tips.push(`Fairways hit ${Math.round(st.firPct)}%. A club that stays in play off the tee may score better than the driver.`);
+  if (st.scrambling != null && st.scrambling < 20) tips.push(`Up and down ${Math.round(st.scrambling)}% of the time after missing a green. Short game practice pays.`);
+  return tips.slice(0, 3);
+}

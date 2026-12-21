@@ -141,7 +141,7 @@ export function initFx() {
   const c2 = document.createElement('canvas'); c2.width = c2.height = 64;
   const x2 = c2.getContext('2d'); x2.fillStyle = '#fff'; x2.beginPath(); x2.arc(32, 32, 30, 0, 7); x2.fill();
   const pts = new THREE.Points(geo, new THREE.PointsMaterial({
-    size: 11, sizeAttenuation: false, vertexColors: true, transparent: true,
+    size: 7, sizeAttenuation: false, vertexColors: true, transparent: true,
     map: new THREE.CanvasTexture(c2), alphaTest: 0.2, depthWrite: false,
   }));
   pts.frustumCulled = false;
@@ -165,7 +165,7 @@ export function initFx() {
     if (!enabled) return;
     const t = e.target.closest?.('button, .btn, summary, .tap');
     if (!t) return;
-    burst(e.clientX, e.clientY, t.closest('nav') ? 26 : 36);
+    if (!t.closest('nav')) burst(e.clientX, e.clientY, 10);
     const s = slots.find((q) => q.btn === t);
     if (s) s.bounce = 1;
   }, { passive: true });

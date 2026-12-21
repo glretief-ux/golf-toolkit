@@ -1,39 +1,59 @@
+<div align="center">
+
 # Golf Toolkit
 
-A free, open-source take on [GolfKit](https://golfkit.dev) (a paid golf data API and MCP server), built for the iPhone.
+**Golf GPS, scoring, handicap, putt reads, ball-flight tracking and swing analysis. Free, private, runs in your phone's browser.**
 
-GolfKit sells 71 golf tools behind an API key, billed per call. This repo gives you the same kind of toolbox with no key, no billing and no server:
+[![CI](https://github.com/glretief-ux/golf-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/glretief-ux/golf-toolkit/actions/workflows/ci.yml)
+![License](https://img.shields.io/badge/licence-MIT-1f8a4c)
+![No tracking](https://img.shields.io/badge/data-stays%20on%20your%20phone-0e3b2a)
 
-- **A home-screen web app** for iPhone (Play, Score, Index, Putt, Bag) with colourful 3D buttons: three.js spinning golf icons on the tabs, confetti on tap, and press-down 3D buttons. The "3D" chip in the header turns the effects off.
-- **A dependency-free JavaScript library** (`src/core.js`) with the maths.
-- **An MCP server** (`mcp/server.js`) so Claude and other agents can call the same tools.
+[**Open the app**](https://glretief-ux.github.io/golf-toolkit/) · [Install](#install-on-iphone) · [Features](#features) · [MCP server](#use-the-mcp-server) · [Limits](#honest-limits)
 
-Course maps come free from OpenStreetMap. Nothing is uploaded; your rounds and shots stay on the phone.
+<img src="docs/overview.png" alt="Golf Toolkit on iPhone: Index with performance stats, Bag dispersion, Putt read, Driving range shot result" width="860">
+
+</div>
+
+Paid golf apps and data services (Arccos, 18Birdies, Golfshot, GolfKit and others) charge a yearly subscription or bill per call. Golf Toolkit covers the parts that can be built honestly from free data and your phone's own sensors: no account, no key, no server.
+
+- **A home-screen web app** for iPhone with seven tools in a six-tab bar.
+- **A dependency-free JavaScript library** (`src/core.js`, `src/flight.js`, `src/swing.js`) you can reuse.
+- **An MCP server** (`mcp/server.js`) so Claude and other agents can call the same maths.
+
+Course maps come from OpenStreetMap. Nothing is uploaded; rounds and shots stay on the phone.
 
 ## Install on iPhone
 
 1. Open **https://glretief-ux.github.io/golf-toolkit/** in Safari.
 2. Tap Share, then **Add to Home Screen**.
-3. Open it from the home screen. Allow location when asked.
+3. Open it from the home screen and allow location when asked.
 
-It works offline after the first load (course search and elevation need a connection).
+It works offline after the first load. Course search and elevation need a connection. The app follows your phone's light or dark setting.
 
-## What it does
+## Features
 
-| GolfKit category | Golf Toolkit |
+| Area | What you get |
 |---|---|
-| Course search and info | Search by name on OpenStreetMap, load holes, par and stroke index where mapped |
-| Hole geometry (greens, bunkers, water) | Greens, bunkers and water from OpenStreetMap |
-| Per-shot GPS | Live front, centre and back to the green, hazard carries, auto-switch hole, mark-a-pin when a course is unmapped |
-| Elevation and plays-like | Auto elevation (Open-Meteo), plays-like with slope, temperature, wind and altitude |
-| Handicap and scoring (WHS) | Course and playing handicap, strokes per hole, net, Stableford, score differential, handicap index |
-| 3D greens and putt reads | Putt read from simulated roll, plus slope measured with the iPhone's motion sensors |
-| Swing and shot analysis | Shot distance measured by GPS, dispersion, bag averages, club suggestion. **Driving range tab:** camera ball tracking (speed, launch, start line, curve, carry, apex) and camera swing analysis (tempo, turn, sway, posture, score, tips) |
-| MCP server | `mcp/server.js`, 13 tools |
-| Tee times, game data, 3D green scans | Not included. These need proprietary data. |
+| **Play** | Course search, live front, centre and back distances, hazard carries, auto hole switching, mark-a-pin for unmapped courses, plays-like distance (slope, temperature, wind, altitude), club suggestion, GPS shot measuring, 12-minute warm-up checklist |
+| **Score** | 18-hole scorecard with strokes received, net score, Stableford, optional putts, fairways and greens per hole |
+| **Index** | WHS-style handicap index, round history, performance card (scoring average, putts, fairways, greens, up and down), differential trend, plain-language focus areas taken from your own numbers |
+| **Putt** | Simulated putt read from length, stimp and slope, with slope measured by the phone's motion sensors |
+| **Bag** | Average and spread by club, shot dispersion chart, club for a distance |
+| **Driving range** | Camera ball tracking with a physics fit (speed, launch, start line, curve, carry, apex), and camera swing analysis (tempo, turn, sway, posture, score, tips) |
+| **MCP** | 13 tools for agents |
 
+### How it compares
 
-## Driving range tab
+| | Golf Toolkit | Typical paid app or API |
+|---|---|---|
+| Cost | Free, MIT licence | Yearly subscription (listed from about 30 to 200 USD a year) or per-call billing |
+| Account and tracking | None, data stays on the device | Account required |
+| Course maps | OpenStreetMap, community-mapped | Proprietary mapping of tens of thousands of courses |
+| Automatic shot tracking | No (use Measure or the range camera) | Sensors or watch in some apps |
+| Strokes gained vs tour benchmarks | No, you get your own trends | Yes in the premium tiers |
+| Tee times, live leaderboards, 3D green scans | No | Yes in some |
+
+### Driving range tab
 
 **Ball flight.** Put the iPhone on a tripod in landscape, about 4 to 6 m behind the ball, looking along the target line with the ball low in the picture. Open the camera, tap the ball, press Arm and hit. The app detects the ball leaving, follows it frame by frame and fits a physics model (drag, lift, spin) to the path. It reports ball speed, launch angle, start line, curve, carry, apex and a confidence rating, draws side and top views, and can save the shot to your Bag.
 
@@ -57,6 +77,8 @@ python3 -m http.server    # then open http://localhost:8000
 npm install && npm run build:fx   # only if you edit src/fx.js
 ```
 
+Project layout: `app.js` and `index.html` are the UI, `src/` holds the pure logic (golf maths, ball flight, pose scoring, OpenStreetMap parsing, camera tracker), `vendor/mediapipe/` holds the pose runtime, `mcp/` the agent server, `test/` the tests. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Honest limits
 
 - **Not an official handicap.** The index follows the WHS averaging table but ignores soft and hard cap, PCC and exceptional scoring. Only your club issues an official index.
@@ -65,7 +87,7 @@ npm install && npm run build:fx   # only if you edit src/fx.js
 - **Phone GPS is about 3 to 5 m accurate** in open sky.
 - **The putt read is a model.** It assumes the ball arrives at the hole slowly and treats the green as a flat slope. Use it to calibrate your eye.
 
-Course data © OpenStreetMap contributors (ODbL). Elevation from Open-Meteo. MIT licence.
-
 - Driving range numbers come from one phone camera and a model fit. Expect rough speed within about 10 per cent and carry within 10 to 15 per cent when the setup is right, worse when it is not. A 30 fps camera sees few frames of a fast shot; 60 fps is much better. The ball is only trackable while it is large enough on screen, so the first second or two of flight carries the fit.
 - Swing angles are estimates from a flat image, not a launch monitor or a coach.
+
+Course data © OpenStreetMap contributors (ODbL). Elevation from Open-Meteo. Pose model and runtime from Google MediaPipe (Apache 2.0). Golf Toolkit is MIT licensed and not affiliated with any app named above.

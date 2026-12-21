@@ -17,6 +17,18 @@ const fmt = (m) => (m == null || Number.isNaN(m) ? '–' : Math.round(S.units ==
 const unit = () => S.units;
 const toM = (v) => (S.units === 'yd' ? g.toMetres(v) : v);
 
+/* ---------- warm-up ---------- */
+const WARM = ['Walk and swing slow: 2 minutes of easy mobility', '10 half swings with a wedge', '10 full swings with a mid iron', '5 drives, finish each one', '10 chips to one target', '10 putts from 1 m, then 5 long lag putts', 'Pick one swing thought for the round'];
+function renderWarm() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (S.warm?.day !== today) S.warm = { day: today, done: [] };
+  $('warmList').innerHTML = WARM.map((t, i) => `<button class="chk${S.warm.done.includes(i) ? ' on' : ''}" data-w="${i}">${esc(t)}</button>`).join('');
+}
+$('warmList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-w]'); if (!b) return; const i = +b.dataset.w;
+  S.warm.done = S.warm.done.includes(i) ? S.warm.done.filter((x) => x !== i) : [...S.warm.done, i]; store.save(); renderWarm();
+});
+
 /* ---------- tabs and units ---------- */
 document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
@@ -189,7 +201,7 @@ function prefillCard() {
   // Always 18 holes so strokes received stay correct, even when OpenStreetMap has gaps.
   S.card = Array.from({ length: 18 }, (_, i) => {
     const h = course.holes.find((x) => x.ref === i + 1) || course.holes[i];
-    return { par: h?.par || 4, si: h?.si || i + 1, gross: null };
+    return { par: h?.par || 4, si: h?.si || i + 1, gross: null, putts: null, fir: null, gir: null };
   });
   const sis = S.card.map((h) => h.si);
   if (new Set(sis).size !== 18) S.card.forEach((h, i) => { h.si = i + 1; }); // incomplete stroke indexes: fall back
@@ -214,9 +226,24 @@ function renderCard() {
     const v = inp.value === '' ? null : +inp.value;
     S.card[+inp.dataset.i][inp.dataset.k] = v; store.save(); renderCard();
   }));
+  renderHoleStats();
   const r = g.scoreRound({ holes: S.card, playingHcp: hcp.playing });
   $('totals').innerHTML = `<div><b>${r.played ? r.gross : '–'}</b>Gross</div><div><b>${r.played ? r.net : '–'}</b>Net</div><div><b>${r.stableford}</b>Stableford</div>`;
   $('hcpOut').textContent = `Course handicap ${hcp.course}, playing handicap ${hcp.playing} (dots show strokes received)`;
+}
+function renderHoleStats() {
+  let t = '<table><tr><th>#</th><th>Putts</th><th>FW</th><th>GIR</th></tr>';
+  S.card.forEach((h, i) => {
+    const fw = h.par > 3 ? `<button class="tog${h.fir ? ' on' : h.fir === false ? ' off' : ''}" data-i="${i}" data-k="fir" aria-label="Fairway hole ${i + 1}">${h.fir ? '✓' : h.fir === false ? '✗' : '–'}</button>` : '';
+    t += `<tr><td>${i + 1}</td><td><input data-i="${i}" data-k="putts" type="number" inputmode="numeric" value="${h.putts ?? ''}"></td><td>${fw}</td>
+      <td><button class="tog${h.gir ? ' on' : h.gir === false ? ' off' : ''}" data-i="${i}" data-k="gir" aria-label="Green in regulation hole ${i + 1}">${h.gir ? '✓' : h.gir === false ? '✗' : '–'}</button></td></tr>`;
+  });
+  const box = $('holeStats'); box.innerHTML = t + '</table>';
+  box.querySelectorAll('input').forEach((inp) => inp.addEventListener('change', () => { S.card[+inp.dataset.i].putts = inp.value === '' ? null : +inp.value; store.save(); }));
+  box.querySelectorAll('.tog').forEach((b) => b.addEventListener('click', () => {
+    const h = S.card[+b.dataset.i], k = b.dataset.k;
+    h[k] = h[k] == null ? true : h[k] ? false : null; store.save(); renderHoleStats();
+  }));
 }
 function handicaps() {
   const index = +$('hi').value || 0, slope = +$('slope').value || 113, cr = +$('cr').value || 72;
@@ -225,26 +252,57 @@ function handicaps() {
   return { course, playing: g.playingHandicap(course, (+$('allow').value || 95) / 100) };
 }
 ['hi', 'allow', 'cr', 'slope'].forEach((id) => $(id).addEventListener('input', renderCard));
-$('clearRound').addEventListener('click', () => { S.card.forEach((h) => { h.gross = null; }); store.save(); renderCard(); });
+$('clearRound').addEventListener('click', () => { S.card.forEach((h) => { h.gross = null; h.putts = null; h.fir = null; h.gir = null; }); store.save(); renderCard(); });
 $('saveRound').addEventListener('click', () => {
   const hcp = handicaps();
   const r = g.scoreRound({ holes: S.card, playingHcp: hcp.playing });
   if (r.played < S.card.length) { $('hcpOut').textContent = 'Fill in every hole before saving.'; return; }
   const cr = +$('cr').value, slope = +$('slope').value;
   const diff = g.scoreDifferential({ adjustedGross: r.adjustedGross, courseRating: cr, slope });
-  S.rounds.push({ date: new Date().toISOString().slice(0, 10), course: course?.name || 'Round', gross: r.gross, adjusted: r.adjustedGross, points: r.stableford, diff });
-  store.save(); S.card.forEach((h) => { h.gross = null; }); renderCard();
+  S.rounds.push({ date: new Date().toISOString().slice(0, 10), course: course?.name || 'Round', gross: r.gross, adjusted: r.adjustedGross, points: r.stableford, diff, holes: S.card.map((h) => ({ par: h.par, gross: h.gross, putts: h.putts, fir: h.fir, gir: h.gir })) });
+  store.save(); S.card.forEach((h) => { h.gross = null; h.putts = null; h.fir = null; h.gir = null; }); renderCard();
   $('hcpOut').textContent = `Saved. Differential ${diff}.`;
 });
 
 /* ---------- index ---------- */
 function allDiffs() { return [...S.rounds.map((r) => r.diff), ...S.diffs]; }
 function renderIndex() {
+  renderPerf();
   const ds = allDiffs();
   const idx = g.handicapIndex(ds);
   $('idxOut').textContent = idx == null ? '–' : idx.toFixed(1);
   $('idxNote').textContent = idx == null ? `Need ${3 - ds.length} more score(s) for an index.` : `Based on your latest ${Math.min(ds.length, 20)} scores. Unofficial: only your club can issue an official index.`;
-  $('rounds').innerHTML = S.rounds.slice().reverse().map((r) => `<div><span><b>${esc(r.course)}</b><br><span class="muted">${r.date} · gross ${r.gross} · ${r.points} pts</span></span><b>${r.diff}</b></div>`).join('') + S.diffs.map((d) => `<div><span>Manual</span><b>${d}</b></div>`).join('') || '<div class="muted">No rounds yet</div>';
+  $('rounds').innerHTML = S.rounds.slice().reverse().map((r) => `<div><span><b>${esc(r.course)}</b><br><span class="muted">${r.date} · gross ${r.gross} · ${r.points} pts</span></span><span class="rowact"><b>${r.diff}</b><button class="del" data-del="${S.rounds.indexOf(r)}" aria-label="Delete round">Delete</button></span></div>`).join('') + S.diffs.map((d) => `<div><span>Manual</span><b>${d}</b></div>`).join('') || '<div class="muted">No rounds yet</div>';
+}
+$('rounds').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  if (b.dataset.armed) { S.rounds.splice(+b.dataset.del, 1); store.save(); renderIndex(); return; }
+  b.dataset.armed = '1'; b.textContent = 'Confirm'; b.classList.add('armed'); setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Delete'; b.classList.remove('armed'); }, 3000);
+});
+function renderPerf() {
+  const st = g.roundStats(S.rounds);
+  const k = (label, v, unit = '') => `<div class="kpi"><span>${label}</span><b>${v == null ? '–' : v}${v == null ? '' : unit}</b></div>`;
+  const f1 = (x) => (x == null ? null : x.toFixed(1)), pc = (x) => (x == null ? null : Math.round(x));
+  $('perfOut').innerHTML = [
+    k('Scoring average', st.avgGross == null ? null : Math.round(st.avgGross)), k('To par', st.avgToPar == null ? null : (st.avgToPar >= 0 ? '+' : '') + st.avgToPar.toFixed(1)),
+    k('Putts a round', f1(st.putts)), k('Fairways', pc(st.firPct), '%'), k('Greens', pc(st.girPct), '%'), k('Up and down', pc(st.scrambling), '%'),
+  ].join('');
+  $('focusOut').innerHTML = g.focusAreas(st).map((t) => `<li>${esc(t)}</li>`).join('');
+  drawTrend();
+}
+function drawTrend() {
+  const c = $('trendCanvas'), x = c.getContext('2d'), W = c.width, H = c.height, ds = S.rounds.map((r) => r.diff).filter((d) => d != null);
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  x.clearRect(0, 0, W, H);
+  x.font = '600 20px -apple-system,system-ui,sans-serif';
+  c.hidden = ds.length < 2;
+  if (ds.length < 2) return;
+  const lo = Math.min(...ds) - 1, hi = Math.max(...ds) + 1, px = (i) => 36 + (i / (ds.length - 1)) * (W - 56), py = (v) => H - 30 - ((v - lo) / (hi - lo)) * (H - 56);
+  x.strokeStyle = dark ? '#2b3a32' : '#e1e7e2'; x.lineWidth = 1;
+  for (let i = 0; i < 4; i++) { const y = 16 + (i * (H - 46)) / 3; x.beginPath(); x.moveTo(36, y); x.lineTo(W - 12, y); x.stroke(); }
+  x.strokeStyle = '#1f8a4c'; x.lineWidth = 4; x.lineJoin = 'round'; x.beginPath(); ds.forEach((d, i) => (i ? x.lineTo(px(i), py(d)) : x.moveTo(px(i), py(d)))); x.stroke();
+  x.fillStyle = '#1f8a4c'; ds.forEach((d, i) => { x.beginPath(); x.arc(px(i), py(d), 6, 0, 7); x.fill(); });
+  x.fillStyle = dark ? '#8fa89a' : '#5d6f66'; x.fillText(hi.toFixed(0), 2, 24); x.fillText(lo.toFixed(0), 2, H - 34); x.fillText('Differential by round', 36, H - 6);
 }
 $('addDiff').addEventListener('click', () => { const v = parseFloat($('manDiff').value); if (!Number.isNaN(v)) { S.diffs.push(v); $('manDiff').value = ''; store.save(); renderIndex(); } });
 
@@ -331,7 +389,7 @@ function renderAll() {
   $('unitBtn').textContent = S.units;
   renderHole(); renderCard(); renderIndex(); renderPutt(); renderBag();
 }
-fillClubSelects(); renderAll();
+fillClubSelects(); renderAll(); renderWarm();
 const range = initRange({ S, store, fmt, unit, toM, CLUBS, renderBag });
 $('unitBtn').addEventListener('click', () => { document.querySelectorAll('.rgUnit').forEach((e) => { e.textContent = unit(); }); $('rgDist').value = Math.round(S.units === 'yd' ? (S.range.dist || 5) * 1.09361 : (S.range.dist || 5)); });
 
