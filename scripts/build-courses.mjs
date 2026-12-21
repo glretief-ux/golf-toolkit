@@ -1,6 +1,6 @@
 // Builds data/za/ (all South African golf courses) from an OpenStreetMap extract. Run by .github/workflows/courses.yml.
 // Input: courses.geojsonseq made by osmium. Data © OpenStreetMap contributors, ODbL.
-import { createReadStream, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createReadStream, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 const feats = { course: [], club: [], golf: [], water: [], place: [], prov: [] };
@@ -27,7 +27,7 @@ const inside = (p, o) => o.g.type !== 'Point' && p[0] >= o.b[0] && p[0] <= o.b[2
 const edge = (p, o) => Math.min(...rings(o.g).flatMap((r) => r.map((q) => km(p, q))));
 for (const k of Object.keys(feats)) for (const o of feats[k]) { o.b = box(o.g); o.c = mid(o.b); }
 
-const NOT = /mini|putt|adventure golf|driving range|virtual|simulator|indoor|academy|shop|store|disc golf|frisbee/i;
+const NOT = /\bmini|putt|adventure golf|driving range|virtual|simulator|indoor|academy|\bshop|store|disc golf|frisbee|abandoned|disused|closed|golf bar|club ?house|golfvilla|world of golf|golf village|creek golf range/i;
 let courses = feats.course.filter((o) => !NOT.test(o.t.name || '') && !/disc_golf|miniature/.test(o.t.sport || ''));
 // the same course drawn twice (a point next to an outline, or an outline inside another with the same name)
 const key = (n) => (n || '').toLowerCase().replace(/\b(the|golf|course|club|country|estate|and|&)\b|[^a-z0-9]/g, '');
@@ -45,6 +45,20 @@ for (const o of feats.club) {
   if (near) { if (!near.t.name) near.t.name = o.t.name; continue; }
   if (/golf|country club/i.test(o.t.name)) { kept.push(o); clubsAdded++; }
 }
+// Some courses are drawn as separate pieces, one per hole. Join pieces that lie next to each other into one course.
+const sizeKm2 = (o) => (o.g.type === 'Point' ? 0 : (o.b[2] - o.b[0]) * 94 * (o.b[3] - o.b[1]) * 111);
+const piece = (o) => o.g.type !== 'Point' && (!o.t.name || /^\d+$/.test(o.t.name)) && sizeKm2(o) < 0.45;
+let joined = 0;
+for (const o of [...kept].filter(piece)) {
+  const host = kept.filter((q) => q !== o && q.g.type !== 'Point' && km(o.c, q.c) < 3)
+    .map((q) => [Math.min(edge(o.c, q), ...rings(o.g)[0].filter((_, i, r) => i % Math.ceil(r.length / 12) === 0).map((p) => edge(p, q))), q])
+    .filter(([d, q]) => d < (piece(q) ? 0.35 : 0.15)).sort((x, y) => x[0] - y[0])[0]?.[1];
+  if (!host) continue;
+  const all = [...rings(host.g), ...rings(o.g)];
+  host.g = { type: 'MultiPolygon', coordinates: all.map((r) => [r]) }; host.b = box(host.g); host.c = mid(host.b);
+  if (/^\d+$/.test(host.t.name || '')) delete host.t.name;
+  kept.splice(kept.indexOf(o), 1); joined++;
+}
 kept.forEach((o) => { o.parts = []; });
 let orphanHoles = 0;
 for (const f of feats.golf) {
@@ -60,9 +74,36 @@ const pack = (ring) => { let px = 0, py = 0; const out = []; for (const [x, y] o
 rmSync('data/za', { recursive: true, force: true }); mkdirSync('data/za', { recursive: true });
 const PLACES = feats.place.filter((p) => /^(city|town|village|suburb|hamlet)$/.test(p.t.place));
 const weight = { city: 0.35, town: 0.4, suburb: 0.9, village: 0.9, hamlet: 1.6 };
+// Names from the published list of affiliated clubs (names only), used to name unnamed courses and to see what is missing.
+const clubs = JSON.parse(readFileSync(new URL('./za-clubs.json', import.meta.url), 'utf8'));
+const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+const same = (a, b) => a && b && (a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a) || a.endsWith(b))) || (Math.min(a.length, b.length) >= 7 && lev(a, b) <= 1));
+kept.forEach((o) => { o.prov = feats.prov.find((p) => inside(o.c, p)); });
+const provName = (o) => (o.prov ? o.prov.t['name:en'] || o.prov.t.name : '');
+const placeNames = (p) => [p.t.name, p.t['name:en'], p.t['name:af'], p.t.old_name, p.t.alt_name].filter(Boolean).flatMap((x) => x.split(/[;(]/)).map((x) => x.replace(/\W/g, '').toLowerCase());
+const missing = [], named = [];
+for (const c of clubs) c.done = null;
+for (const strict of [true, false]) for (const c of clubs) {
+  if (c.done) continue;
+  const names = [c.name, ...(c.also || [])].map(key);
+  c.done = kept.find((o) => !o.club && o.t.name && provName(o) === c.prov && names.some((n) => (strict ? n === key(o.t.name) || n === key(o.t.alt_name) : same(n, key(o.t.name)))));
+  if (c.done) c.done.club = c;
+}
+for (const c of clubs) {
+  if (c.done) continue;
+  const names = [c.name, ...(c.also || [])].map((x) => x.replace(/\W/g, '').toLowerCase());
+  c.town = PLACES.filter((p) => placeNames(p).some((n) => names.includes(n)) && feats.prov.some((q) => (q.t['name:en'] || q.t.name) === c.prov && inside(p.c, q))).sort((x, y) => weight[x.t.place] - weight[y.t.place])[0];
+}
+const pairs = clubs.filter((c) => !c.done && c.town).flatMap((c) => kept.filter((o) => !o.club && !o.t.name && o.prov && km(o.c, c.town.c) < 9).map((o) => [km(o.c, c.town.c), c, o])).sort((x, y) => x[0] - y[0]);
+for (const [d, c, o] of pairs) if (!c.done && !o.club) { c.done = o; o.club = c; o.t.name = c.name; o.guess = true; named.push(`${c.name} ${d.toFixed(1)}km`); }
+for (const c of clubs) if (!c.done) {
+  if (c.town) kept.push({ id: `x${key(c.name)}`, t: { name: c.name }, g: { type: 'Point', coordinates: c.town.c }, c: c.town.c, b: [...c.town.c, ...c.town.c], parts: [], club: c, approx: true, prov: feats.prov.find((p) => inside(c.town.c, p)) });
+  missing.push(`${c.name} (${c.prov})${c.town ? ' town' : ' NOWHERE'}`);
+}
+const nice = (n) => (/golf|club|links|estate|course|park|resort|gc\b/i.test(n) ? n : `${n} Golf Club`);
 const index = [];
 for (const o of kept) {
-  const prov = feats.prov.find((p) => inside(o.c, p));
+  const prov = o.prov;
   if (!prov) continue; // Lesotho, Eswatini and other neighbours in the extract
   const near = PLACES.map((p) => [km(o.c, p.c) * weight[p.t.place], p]).sort((a, b) => a[0] - b[0])[0]?.[1];
   const town = o.t['addr:city'] || near?.t['name:en'] || near?.t.name || '';
@@ -74,10 +115,13 @@ for (const o of kept) {
   });
   const holes = parts.filter((p) => p[0] === 'h').length, greens = parts.filter((p) => p[0] === 'g').length;
   const id = String(o.id).replace(/\W/g, '');
-  const name = o.t['name:en'] || o.t.name || `Golf course near ${town}`;
+  const raw = (o.t['name:en'] || o.t.name || '').replace(/[\u200b-\u200d]/g, '').trim();
+  const name = o.guess || o.approx ? nice(raw) : raw || `Golf course near ${town}`;
   const e = { id, name, town, prov: prov.t['name:en'] || prov.t.name, lat: +o.c[1].toFixed(5), lon: +o.c[0].toFixed(5), holes, greens };
   if (o.t.alt_name || o.t.old_name) e.alt = [o.t.alt_name, o.t.old_name].filter(Boolean).join(' ');
-  if (+o.t.holes) e.of = +o.t.holes;
+  const of = o.club?.holes || +o.t.holes; if (of) e.of = of;
+  if (o.club && !same(key(o.club.name), key(name))) e.alt = [e.alt, o.club.name].filter(Boolean).join(' ');
+  if (o.approx) e.approx = 1;
   if (!o.t.name) e.unnamed = 1;
   index.push(e);
   if (holes || greens) writeFileSync(`data/za/${id}.json`, JSON.stringify(parts));
@@ -85,5 +129,9 @@ for (const o of kept) {
 index.sort((a, b) => a.name.localeCompare(b.name));
 writeFileSync('data/za/index.json', JSON.stringify({ made: new Date().toISOString().slice(0, 10), source: '© OpenStreetMap contributors, ODbL', courses: index }));
 const by = {}; index.forEach((e) => { (by[e.prov] ||= [0, 0])[0]++; if (e.holes >= 9) by[e.prov][1]++; });
-console.log(JSON.stringify({ courses: index.length, full9plus: index.filter((e) => e.holes >= 9).length, some: index.filter((e) => e.holes && e.holes < 9).length, greensOnly: index.filter((e) => !e.holes && e.greens).length, unnamed: index.filter((e) => e.unnamed).length, clubsAdded, orphanHoles, by }, null, 1));
+console.log(JSON.stringify({ courses: index.length, full9plus: index.filter((e) => e.holes >= 9).length, some: index.filter((e) => e.holes && e.holes < 9).length, greensOnly: index.filter((e) => !e.holes && e.greens).length, unnamed: index.filter((e) => e.unnamed).length, clubsAdded, orphanHoles, joined, clubs: clubs.length, onMap: clubs.filter((c) => c.done).length, approx: index.filter((e) => e.approx).length, by }));
+console.log('NAMED ' + named.join('; '));
+console.log('MISSING ' + missing.join('; '));
+console.log('UNNAMED ' + index.filter((e) => e.unnamed).map((e) => `${e.town}[${e.holes}]`).join('; '));
+console.log('NOTINLIST ' + kept.filter((o) => !o.club && o.t.name && o.prov).map((o) => o.t.name).join('; '));
 if (index.length < 200) { console.error('Too few courses: something went wrong, nothing is published.'); process.exit(1); }

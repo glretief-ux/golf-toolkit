@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [scripts/build-courses.mjs, .github/workflows/courses.yml]
+    paths: [scripts/build-courses.mjs, scripts/za-clubs.json, .github/workflows/courses.yml]
 permissions:
   contents: write
 jobs:
@@ -25,11 +25,6 @@ jobs:
           osmium tags-filter za.osm.pbf nwr/leisure=golf_course nwr/golf nwr/club=golf nwr/sport=golf wr/natural=water n/place=city,town,village,suburb,hamlet r/admin_level=4 -o small.osm.pbf
           osmium export small.osm.pbf -f geojsonseq --add-unique-id=type_id -o courses.geojsonseq
           rm za.osm.pbf
-      - uses: actions/upload-artifact@v4
-        with:
-          name: courses-raw
-          path: courses.geojsonseq
-          retention-days: 5
       - run: node scripts/build-courses.mjs courses.geojsonseq
       - name: Save the result
         run: |

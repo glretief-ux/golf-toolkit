@@ -1,0 +1,2221 @@
+[
+{
+"name": "Avion Park",
+"prov": "Gauteng",
+"holes": 9
+},
+{
+"name": "Cullinan",
+"prov": "Gauteng",
+"holes": 9
+},
+{
+"name": "Daveyton",
+"prov": "Gauteng",
+"holes": 9
+},
+{
+"name": "Heidelberg",
+"prov": "Gauteng",
+"holes": 9
+},
+{
+"name": "Hillside",
+"prov": "Gauteng",
+"holes": 9
+},
+{
+"name": "Sandonia",
+"prov": "Gauteng",
+"holes": 9
+},
+{
+"name": "SAPS Training Centre",
+"prov": "Gauteng",
+"holes": 9
+},
+{
+"name": "Waterpan",
+"prov": "Gauteng",
+"holes": 9
+},
+{
+"name": "Zwartkop",
+"prov": "Gauteng",
+"holes": 9
+},
+{
+"name": "Bryanston",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "CMR",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Country Club Johannesburg",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Dainfern",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Eagle Canyon",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Emfuleni",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Eye of Africa",
+"prov": "Gauteng",
+"holes": 18,
+"also": [
+"Eikenhof"
+]
+},
+{
+"name": "Glenvista",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Goldfields West",
+"prov": "Gauteng",
+"holes": 18,
+"also": [
+"Carletonville"
+]
+},
+{
+"name": "Houghton",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Huddle Park",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Jackal Creek",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Killarney",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Krugersdorp",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Kyalami",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Meyerton",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Modderfontein",
+"prov": "Gauteng",
+"holes": 18,
+"also": [
+"Moderfontein"
+]
+},
+{
+"name": "Observatory",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Parkview",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Randpark",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Riviera",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Royal Johannesburg",
+"prov": "Gauteng",
+"holes": 18,
+"also": [
+"East Championship Course"
+]
+},
+{
+"name": "Ruimsig",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Southdowns",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Soweto",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Steyn City",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "The River Club",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Wanderers",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Benoni",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Ebotse Links",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "ERPM",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Germiston",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Glendower",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Kempton Park",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Nigel",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Pollak Park",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Reading",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Royal Oak",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Serengeti",
+"prov": "Gauteng",
+"holes": 18,
+"also": [
+"Serengeti"
+]
+},
+{
+"name": "Springs",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "State Mines",
+"prov": "Gauteng",
+"holes": 18,
+"also": [
+"Brakpan"
+]
+},
+{
+"name": "The Lake Club Benoni",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Akasia",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Blair Atholl",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Blue Valley",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Bronkhorstspruit",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Centurion",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Irene",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Pebble Rock",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Pretoria Country Club",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Pretoria Golf Club",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Services",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Silver Lakes",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "The Els Club Copperleaf",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Waterkloof",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Wingate Park",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Woodhill",
+"prov": "Gauteng",
+"holes": 18
+},
+{
+"name": "Amandelbult",
+"prov": "Limpopo",
+"holes": 9,
+"also": [
+"R.P.M. Amandelbult"
+]
+},
+{
+"name": "Chrome",
+"prov": "Limpopo",
+"holes": 9
+},
+{
+"name": "Drakensig",
+"prov": "Limpopo",
+"holes": 9
+},
+{
+"name": "Groblersdal",
+"prov": "Limpopo",
+"holes": 9
+},
+{
+"name": "Marble Hall",
+"prov": "Limpopo",
+"holes": 9,
+"also": [
+"Marble Hall"
+]
+},
+{
+"name": "Messina",
+"prov": "Limpopo",
+"holes": 9,
+"also": [
+"Musina"
+]
+},
+{
+"name": "Naboomspruit",
+"prov": "Limpopo",
+"holes": 9,
+"also": [
+"Mookgophong"
+]
+},
+{
+"name": "Sesambos",
+"prov": "Limpopo",
+"holes": 9
+},
+{
+"name": "Soutpansberg",
+"prov": "Limpopo",
+"holes": 9,
+"also": [
+"Louis Trichardt",
+"Makhado"
+]
+},
+{
+"name": "Swartklip",
+"prov": "Limpopo",
+"holes": 9
+},
+{
+"name": "Thabazimbi",
+"prov": "Limpopo",
+"holes": 9
+},
+{
+"name": "University of Limpopo",
+"prov": "Limpopo",
+"holes": 9
+},
+{
+"name": "Elements",
+"prov": "Limpopo",
+"holes": 18
+},
+{
+"name": "Euphoria",
+"prov": "Limpopo",
+"holes": 18,
+"also": [
+"Mookgophong"
+]
+},
+{
+"name": "Kameeldoring",
+"prov": "Limpopo",
+"holes": 18
+},
+{
+"name": "Koro Creek",
+"prov": "Limpopo",
+"holes": 18
+},
+{
+"name": "Mogol",
+"prov": "Limpopo",
+"holes": 18,
+"also": [
+"Lephalale",
+"Mogol"
+]
+},
+{
+"name": "Polokwane",
+"prov": "Limpopo",
+"holes": 18
+},
+{
+"name": "Tzaneen",
+"prov": "Limpopo",
+"holes": 18
+},
+{
+"name": "Zebula",
+"prov": "Limpopo",
+"holes": 18
+},
+{
+"name": "Amersfoort",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Arnot",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Badplaas",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Bankenveld",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Barberton",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Belfast",
+"prov": "Mpumalanga",
+"holes": 9,
+"also": [
+"eMakhazeni"
+]
+},
+{
+"name": "Bethal",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Carolina",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Delmas",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Greenside",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Kambaku",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Kranspoort",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Kriel",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Kruger Lodge",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Lydenburg",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Malelane",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Morgenzon",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Piet Retief",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Pilgrims Rest",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Sabie",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Skukuza",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Standerton",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Volksrust",
+"prov": "Mpumalanga",
+"holes": 9
+},
+{
+"name": "Ermelo",
+"prov": "Mpumalanga",
+"holes": 18
+},
+{
+"name": "Graceland",
+"prov": "Mpumalanga",
+"holes": 18
+},
+{
+"name": "Highland Gate",
+"prov": "Mpumalanga",
+"holes": 18
+},
+{
+"name": "Leopard Creek",
+"prov": "Mpumalanga",
+"holes": 18
+},
+{
+"name": "Mbombela",
+"prov": "Mpumalanga",
+"holes": 18,
+"also": [
+"Nelspruit"
+]
+},
+{
+"name": "Middelburg",
+"prov": "Mpumalanga",
+"holes": 18
+},
+{
+"name": "Sabi River Sun",
+"prov": "Mpumalanga",
+"holes": 18,
+"also": [
+"Sabie River Sun"
+]
+},
+{
+"name": "Walker Park",
+"prov": "Mpumalanga",
+"holes": 18,
+"also": [
+"Evander"
+]
+},
+{
+"name": "White River",
+"prov": "Mpumalanga",
+"holes": 18
+},
+{
+"name": "Witbank",
+"prov": "Mpumalanga",
+"holes": 18,
+"also": [
+"eMalahleni"
+]
+},
+{
+"name": "Bloemhof",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Christiana",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Delareyville",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Koster",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Landboukollege",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Lichtenburg",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Mooinooi",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Ottosdal",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Reivilo",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Sandy Lane",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Sannieshof",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Schweizer Reneke",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Ventersdorp",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Vryburg",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Wolmaransstad",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Zeerust",
+"prov": "North West",
+"holes": 9
+},
+{
+"name": "Gary Player Country Club",
+"prov": "North West",
+"holes": 18
+},
+{
+"name": "Klerksdorp",
+"prov": "North West",
+"holes": 18
+},
+{
+"name": "Lost City",
+"prov": "North West",
+"holes": 18
+},
+{
+"name": "Magalies Park",
+"prov": "North West",
+"holes": 18
+},
+{
+"name": "Millvale",
+"prov": "North West",
+"holes": 18
+},
+{
+"name": "Orkney",
+"prov": "North West",
+"holes": 18
+},
+{
+"name": "Pecanwood",
+"prov": "North West",
+"holes": 18
+},
+{
+"name": "Potchefstroom",
+"prov": "North West",
+"holes": 18
+},
+{
+"name": "Rustenburg",
+"prov": "North West",
+"holes": 18
+},
+{
+"name": "Seasons Eco",
+"prov": "North West",
+"holes": 18
+},
+{
+"name": "Balkfontein",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Bethulie",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Bothaville",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Brandfort",
+"prov": "Free State",
+"holes": 9,
+"also": [
+"Winnie Mandela"
+]
+},
+{
+"name": "Bultfontein",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Clocolan",
+"prov": "Free State",
+"holes": 9,
+"also": [
+"Hlohlolwane"
+]
+},
+{
+"name": "Dewetsdorp",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Edenburg",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Frankfort",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Heilbron",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Hoopstad",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Jacobsdal",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Jagersfontein",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Kestell",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Koffiefontein",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Marquard",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Petrus Steyn",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Reitz",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Sand River",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Senekal",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Smithfield",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Tempe",
+"prov": "Free State",
+"holes": 9,
+"also": [
+"Tempe",
+"Brandwag"
+]
+},
+{
+"name": "Theunissen",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Viljoenskroon",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Vrede",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Wesselsbron",
+"prov": "Free State",
+"holes": 9
+},
+{
+"name": "Westminster",
+"prov": "Free State",
+"holes": 9,
+"also": [
+"Westminster"
+]
+},
+{
+"name": "Zastron",
+"prov": "Free State",
+"holes": 9,
+"also": [
+"Matlakeng"
+]
+},
+{
+"name": "Bethlehem",
+"prov": "Free State",
+"holes": 18
+},
+{
+"name": "Bloemfontein",
+"prov": "Free State",
+"holes": 18
+},
+{
+"name": "Clarens",
+"prov": "Free State",
+"holes": 18
+},
+{
+"name": "Ficksburg",
+"prov": "Free State",
+"holes": 18
+},
+{
+"name": "Harrismith",
+"prov": "Free State",
+"holes": 18
+},
+{
+"name": "Heron Banks",
+"prov": "Free State",
+"holes": 18,
+"also": [
+"Vereeniging"
+]
+},
+{
+"name": "Kroonstad",
+"prov": "Free State",
+"holes": 18
+},
+{
+"name": "Ladybrand",
+"prov": "Free State",
+"holes": 18
+},
+{
+"name": "Maccauvlei",
+"prov": "Free State",
+"holes": 18
+},
+{
+"name": "Oppenheimer Park",
+"prov": "Free State",
+"holes": 18,
+"also": [
+"Oppenheimer"
+]
+},
+{
+"name": "Parys",
+"prov": "Free State",
+"holes": 18
+},
+{
+"name": "Schoeman Park",
+"prov": "Free State",
+"holes": 18,
+"also": [
+"Schoemanpark"
+]
+},
+{
+"name": "Vaal de Grace",
+"prov": "Free State",
+"holes": 18,
+"also": [
+"Parys"
+]
+},
+{
+"name": "Alexander Bay",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Arendskraal",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Black Mountain",
+"prov": "Northern Cape",
+"holes": 9,
+"also": [
+"Aggeneys"
+]
+},
+{
+"name": "Colesberg",
+"prov": "Northern Cape",
+"holes": 9,
+"also": [
+"Colesburg"
+]
+},
+{
+"name": "De Aar",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Douglas",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Hartswater",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Hopetown",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Hotazel",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Jan Kemp",
+"prov": "Northern Cape",
+"holes": 9,
+"also": [
+"Jan Kempdorp"
+]
+},
+{
+"name": "Kakamas",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Kleinzee",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Kuruman",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Lime Acres",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Loeriesfontein",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Prieska",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Richmond",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Springbok",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Ulco",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Williston",
+"prov": "Northern Cape",
+"holes": 9
+},
+{
+"name": "Calvinia",
+"prov": "Northern Cape",
+"holes": 18
+},
+{
+"name": "Carnarvon",
+"prov": "Northern Cape",
+"holes": 18
+},
+{
+"name": "Kimberley",
+"prov": "Northern Cape",
+"holes": 18
+},
+{
+"name": "Magersfontein",
+"prov": "Northern Cape",
+"holes": 18
+},
+{
+"name": "Sishen",
+"prov": "Northern Cape",
+"holes": 18
+},
+{
+"name": "Upington",
+"prov": "Northern Cape",
+"holes": 18
+},
+{
+"name": "Victoria West",
+"prov": "Northern Cape",
+"holes": 18
+},
+{
+"name": "Berg River",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Bonnievale",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Boschenmeer",
+"prov": "Western Cape",
+"holes": 9,
+"also": [
+"Suider-Paarl"
+]
+},
+{
+"name": "Bredasdorp",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Caledon",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Ceres",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Citrusdal",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Clanwilliam",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Darling",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "De Hoek",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Gansbaai",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Hex Valley",
+"prov": "Western Cape",
+"holes": 9,
+"also": [
+"De Doorns"
+]
+},
+{
+"name": "Kleinmond",
+"prov": "Western Cape",
+"holes": 9,
+"also": [
+"Kleinmond Golg Club"
+]
+},
+{
+"name": "Lamberts Bay",
+"prov": "Western Cape",
+"holes": 9,
+"also": [
+"Lambert's Bay"
+]
+},
+{
+"name": "Lutzville",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Malmesbury",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Montagu",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Moorreesburg",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Porterville",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Riverside",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Riviersonderend",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Shelley Point",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Swellendam",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Theewaterskloof",
+"prov": "Western Cape",
+"holes": 9,
+"also": [
+"Villiersdorp"
+]
+},
+{
+"name": "Vredenburg",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Vredendal",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Wellington",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Xamarin",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Albertinia",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Beaufort West",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Boggomsbaai",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Dolphin Creek",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Glenwood",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Heidelberg",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Ladismith",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Riversdale",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Stilbaai",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Uniondale",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Fairview",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Helderberg",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Metropolitan",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Simonstown",
+"prov": "Western Cape",
+"holes": 9
+},
+{
+"name": "Arabella",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Devonvale",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "De Zalze",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Hermanus",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Langebaan",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Paarl",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Pearl Valley",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Robertson",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Stellenbosch",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Worcester",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Fancourt Montagu and Outeniqua",
+"prov": "Western Cape",
+"holes": 18,
+"also": [
+"Fancourt Golf Estate"
+]
+},
+{
+"name": "George",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Goose Valley",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Kingswood",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Knysna",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Mossel Bay",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Oubaai",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Oudtshoorn",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Pezula",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Pinnacle Point",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Plettenberg Bay",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Simola",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "The Links at Fancourt",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Atlantic Beach",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Bellville",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Clovelly",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Durbanville",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Erinvale",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "King David Mowbray",
+"prov": "Western Cape",
+"holes": 18,
+"also": [
+"Mowbray"
+]
+},
+{
+"name": "Kuils River",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Milnerton",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Parow",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Rondebosch",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Royal Cape",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Somerset West",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Steenberg",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Strand",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Westlake",
+"prov": "Western Cape",
+"holes": 18
+},
+{
+"name": "Amatikulu",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Amphitheatre",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Beachwood",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Bosch Hoek",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Camelot",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Cathedral Peak",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Darnall",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Estcourt",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Glencoe Correctional",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Greytown",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Harding",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Howick",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Kilbarchan",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Kwambonambi",
+"prov": "KwaZulu-Natal",
+"holes": 9,
+"also": [
+"Kwabonambi"
+]
+},
+{
+"name": "Ladysmith",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Maidstone",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Mandini",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Melmoth",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Monks Cowl",
+"prov": "KwaZulu-Natal",
+"holes": 9,
+"also": [
+"Champagne Castle"
+]
+},
+{
+"name": "Monzi",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Mooi River",
+"prov": "KwaZulu-Natal",
+"holes": 9,
+"also": [
+"Mooirivier"
+]
+},
+{
+"name": "Mtunzini",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Noodsberg",
+"prov": "KwaZulu-Natal",
+"holes": 9,
+"also": [
+"Noodsburg"
+]
+},
+{
+"name": "Paulpietersburg",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Pongola",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Port Edward",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Richmond",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Sakabula",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "St Cathryns",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Umfolozi",
+"prov": "KwaZulu-Natal",
+"holes": 9,
+"also": [
+"Mtubatuba"
+]
+},
+{
+"name": "Underberg",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Utrecht",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Vryheid",
+"prov": "KwaZulu-Natal",
+"holes": 9
+},
+{
+"name": "Amanzimtoti",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Bluff National Park",
+"prov": "KwaZulu-Natal",
+"holes": 18,
+"also": [
+"Bluff"
+]
+},
+{
+"name": "Cato Ridge",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Champagne Sports Resort",
+"prov": "KwaZulu-Natal",
+"holes": 18,
+"also": [
+"Champagne Resorts"
+]
+},
+{
+"name": "Cotswold Downs",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Drakensberg Gardens",
+"prov": "KwaZulu-Natal",
+"holes": 18,
+"also": [
+"Bushmans Nek Holiday Resort"
+]
+},
+{
+"name": "Dundee",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Durban Country Club",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Empangeni",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Eshowe",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Gowrie Farm",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Kloof",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Margate",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Maritzburg",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "The Lakes at Mount Edgecombe",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "The Woods at Mount Edgecombe",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Newcastle",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Papwa Sewgolum",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Port Shepstone",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Prince's Grant",
+"prov": "KwaZulu-Natal",
+"holes": 18,
+"also": [
+"Blythedale Beach"
+]
+},
+{
+"name": "Richards Bay",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Royal Durban",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "San Lameer",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Scottburgh",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Selborne Park",
+"prov": "KwaZulu-Natal",
+"holes": 18,
+"also": [
+"Selbourne Golf Estate"
+]
+},
+{
+"name": "Simbithi",
+"prov": "KwaZulu-Natal",
+"holes": 18,
+"also": [
+"Ballito"
+]
+},
+{
+"name": "Southbroom",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Umdoni Park",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Umhlali",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Umkomaas",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Victoria",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Vulintaba",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Windsor Park",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Zimbali",
+"prov": "KwaZulu-Natal",
+"holes": 18
+},
+{
+"name": "Adelaide",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Aliwal North",
+"prov": "Eastern Cape",
+"holes": 9,
+"also": [
+"Maletswai"
+]
+},
+{
+"name": "Barkly East",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Bedford",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Burgersdorp",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Cathcart",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Cradock",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Dordrecht",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Elliot",
+"prov": "Eastern Cape",
+"holes": 9,
+"also": [
+"Khowa"
+]
+},
+{
+"name": "Fort Beaufort",
+"prov": "Eastern Cape",
+"holes": 9,
+"also": [
+"KwaMaqoma"
+]
+},
+{
+"name": "Gonubie",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Kei Mouth",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Komga",
+"prov": "Eastern Cape",
+"holes": 9,
+"also": [
+"Qumrha"
+]
+},
+{
+"name": "Lady Grey",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Maclear",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Matatiele",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Middelburg",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Molteno",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Port St Johns",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Stutterheim",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Alexandria",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Fynbos",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Graaff-Reinet",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Hankey",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Jeffreys Bay",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Kirkwood",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Kragga Kamma",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Langkloof",
+"prov": "Eastern Cape",
+"holes": 9,
+"also": [
+"Joubertina"
+]
+},
+{
+"name": "Sardinia Bay",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Somerset East",
+"prov": "Eastern Cape",
+"holes": 9,
+"also": [
+"KwaNojoli"
+]
+},
+{
+"name": "Walmer Country Club",
+"prov": "Eastern Cape",
+"holes": 9,
+"also": [
+"Walmer Golf Course"
+]
+},
+{
+"name": "Little Walmer",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "Zwartenbosch",
+"prov": "Eastern Cape",
+"holes": 9,
+"also": [
+"Humansdorp"
+]
+},
+{
+"name": "Willowmore",
+"prov": "Eastern Cape",
+"holes": 9
+},
+{
+"name": "East London",
+"prov": "Eastern Cape",
+"holes": 18
+},
+{
+"name": "Katberg",
+"prov": "Eastern Cape",
+"holes": 18
+},
+{
+"name": "Mthatha",
+"prov": "Eastern Cape",
+"holes": 18
+},
+{
+"name": "Olivewood",
+"prov": "Eastern Cape",
+"holes": 18
+},
+{
+"name": "Queenstown",
+"prov": "Eastern Cape",
+"holes": 18
+},
+{
+"name": "West Bank",
+"prov": "Eastern Cape",
+"holes": 18
+},
+{
+"name": "Wild Coast Sun",
+"prov": "Eastern Cape",
+"holes": 18
+},
+{
+"name": "Humewood",
+"prov": "Eastern Cape",
+"holes": 18
+},
+{
+"name": "Port Elizabeth",
+"prov": "Eastern Cape",
+"holes": 18
+},
+{
+"name": "Royal Port Alfred",
+"prov": "Eastern Cape",
+"holes": 18
+},
+{
+"name": "St Francis Bay",
+"prov": "Eastern Cape",
+"holes": 18
+},
+{
+"name": "St Francis Links",
+"prov": "Eastern Cape",
+"holes": 18
+},
+{
+"name": "The Belmont",
+"prov": "Eastern Cape",
+"holes": 18,
+"also": [
+"Belmont Valley"
+]
+},
+{
+"name": "Uitenhage",
+"prov": "Eastern Cape",
+"holes": 18
+},
+{
+"name": "Wedgewood",
+"prov": "Eastern Cape",
+"holes": 18
+}
+]
