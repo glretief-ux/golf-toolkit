@@ -28,6 +28,11 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag, onShot }
   $('rgDist').addEventListener('change', () => { R.set.dist = Math.max(2, toM(parseFloat($('rgDist').value) || 5)); persist(); });
   document.querySelectorAll('.rgUnit').forEach((e) => { e.textContent = unit(); });
 
+  // camera state lives here, before setMode runs: setMode('swing') calls stopCamera() at start-up
+  let stream = null, vid = $('rgVideo'), proc = document.createElement('canvas'), pctx = null;
+  let tracker = null, ball = null, loopOn = false, procW = 640, procH = 360, gray = null, lastUV = null;
+  const ov = $('rgOverlay'), octx = ov.getContext('2d');
+
   const setMode = (m) => {
     R.set.mode = m; persist();
     $('rgBallPane').hidden = m !== 'ball'; $('rgSwingPane').hidden = m !== 'swing';
@@ -40,9 +45,6 @@ export function initRange({ S, store, fmt, unit, toM, CLUBS, renderBag, onShot }
   document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => { if (b.dataset.tab !== 'range') stopCamera(); }));
 
   /* ---------- camera ---------- */
-  let stream = null, vid = $('rgVideo'), proc = document.createElement('canvas'), pctx = null;
-  let tracker = null, ball = null, loopOn = false, procW = 640, procH = 360, gray = null, lastUV = null;
-  const ov = $('rgOverlay'), octx = ov.getContext('2d');
 
   async function startCamera() {
     if (stream) return true;
