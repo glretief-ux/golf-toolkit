@@ -7,13 +7,15 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "mcp": "node mcp/server.js",
-    "build:fx": "esbuild src/fx.js --bundle --minify --format=esm --outfile=fx.bundle.js"
+    "build:fx": "esbuild src/fx.js --bundle --minify --format=esm --outfile=fx.bundle.js",
+    "build:link": "esbuild src/link.js --bundle --minify --format=esm --outfile=link.bundle.js"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
+    "peerjs": "^1.5.5",
     "three": "^0.187.0"
   }
 }

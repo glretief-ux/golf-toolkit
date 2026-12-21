@@ -206,3 +206,22 @@ nav button[data-tab="range"]::before{background-image:url("data:image/svg+xml,%3
 @media (prefers-color-scheme:dark){.mrow{color:#e9f4ee}}
 nav button[data-tab="monitor"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Cpath d=%22M14 30l-6 12h32l-6-12z%22 fill=%22%23d23b3b%22/%3E%3Crect x=%2211%22 y=%224%22 width=%2226%22 height=%2234%22 rx=%225%22 fill=%22%23222a27%22/%3E%3Crect x=%2215%22 y=%2222%22 width=%2218%22 height=%2212%22 rx=%221.5%22 fill=%22%232bd9a0%22/%3E%3Crect x=%2215%22 y=%2210%22 width=%2218%22 height=%223%22 fill=%22%23ffc800%22/%3E%3C/svg%3E")}
 .mrow span,.mrow b{white-space:nowrap}.mrow{font-size:.82rem;grid-template-columns:22px .9fr 1.2fr 1.2fr 1fr}.ms b{white-space:nowrap;font-size:1.05rem}
+
+/* device link and big screen */
+.lnCode{font:800 3.6rem "SF Mono",Menlo,monospace;letter-spacing:.25em;text-align:center;margin:10px 0;color:var(--accent)}
+.lnDot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#b8c4bd;margin-left:6px;vertical-align:middle}.lnDot.on{background:#2fc15a;box-shadow:0 0 0 4px #2fc15a33}
+.lnExit{display:none;position:fixed;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;flex:none;min-height:44px;font-size:.9rem}
+body.mon-big .lnExit{display:block}
+body.mon-big header,body.mon-big nav,body.mon-big #monitor>:not(.monCard),body.mon-big #fx{display:none!important}
+body.mon-big{padding-bottom:0;background:#050807}
+body.mon-big main{max-width:none;padding:8px}
+body.mon-big .monCard{margin:0;padding:8px;min-height:calc(100vh - 16px)}
+body.mon-big .monCard .row{display:none}
+body.mon-big .mc{min-height:calc((100vh - 120px) / 3)}
+body.mon-big .mc b{font-size:clamp(2.6rem,9vw,6rem)}
+body.mon-big .mc.dist b{font-size:clamp(5rem,18vw,11rem)}
+body.mon-big .mc .tt b{font-size:clamp(2.4rem,8vw,5rem)}
+body.mon-big .mc.dirc b{font-size:clamp(2rem,7vw,4.5rem)}
+body.mon-big .mc>span,body.mon-big .mc .tt u{font-size:clamp(.8rem,2vw,1.3rem)}
+body.mon-big .mc i{font-size:clamp(.9rem,2vw,1.5rem)}
+body.mon-big .monCard .muted{display:none}

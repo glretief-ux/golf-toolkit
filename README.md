@@ -92,3 +92,6 @@ Project layout: `app.js` and `index.html` are the UI, `src/` holds the pure logi
 - Swing angles are estimates from a flat image, not a launch monitor or a coach.
 
 Course data © OpenStreetMap contributors (ODbL). Elevation from Open-Meteo. Pose model and runtime from Google MediaPipe (Apache 2.0). Golf Toolkit is MIT licensed and not affiliated with any app named above.
+
+### Linking two devices
+In the Monitor tab, tap **Show a code** on one device and **Enter a code** on the other. Shots from either device appear on both. Use **Big screen** on the iPad to show the readout full screen. Pairing uses the free public PeerJS broker; after that the devices talk directly. Only shot numbers are sent, never video.

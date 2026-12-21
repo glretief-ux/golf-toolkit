@@ -102,12 +102,48 @@ export function initMonitor({ S, store, fmt, unit, toM, CLUBS }) {
     $('monNext').disabled = M.sel == null || M.sel >= M.shots.length - 1;
   }
 
+  let link = null;
   function add(raw) {
-    const s = completeShot({ t: Date.now(), dir: 0, ...raw });
+    const { remote, ...clean } = raw;
+    const s = completeShot({ t: Date.now(), dir: 0, ...clean });
     M.shots.push(s); if (M.shots.length > 150) M.shots.shift();
     M.sel = M.shots.length - 1; store.save(); render();
+    if (!remote) link?.send({ type: 'shot', shot: s });
     return s;
   }
+
+  /* ---------- link two devices ---------- */
+  const lnStatus = (st) => {
+    $('lnStatus').textContent = st.text; $('lnStatus').className = 'result' + (st.state === 'error' ? ' bad' : '');
+    $('lnCodeShow').hidden = !st.code; $('lnCodeShow').textContent = st.code || '';
+    $('lnStop').hidden = !['waiting', 'hosting', 'connected'].includes(st.state);
+    $('lnDot').className = 'lnDot' + (st.state === 'connected' ? ' on' : '');
+  };
+  async function startLink(mode, code) {
+    $('lnStatus').textContent = 'Starting…';
+    try {
+      if (!link) {
+        const mod = await import('../link.bundle.js');
+        link = mod.createLink({
+          onStatus: lnStatus,
+          onData: (d) => {
+            if (d?.type !== 'shot' || !d.shot) return;
+            add({ ...d.shot, remote: true });
+            if (document.body.dataset.tab !== 'monitor') document.querySelector('nav button[data-tab="monitor"]').click();
+          },
+        });
+      }
+      if (mode === 'host') link.host(); else link.join(code);
+    } catch { lnStatus({ state: 'error', text: 'Could not load the link feature. Check your internet and reload.' }); }
+  }
+  $('lnHost').addEventListener('click', () => { $('lnJoinBox').hidden = true; startLink('host'); });
+  $('lnJoin').addEventListener('click', () => { $('lnJoinBox').hidden = false; $('lnCode').focus(); });
+  $('lnGo').addEventListener('click', () => startLink('join', $('lnCode').value.trim()));
+  $('lnCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('lnGo').click(); });
+  $('lnStop').addEventListener('click', () => { link?.stop(); lnStatus({ state: 'closed', text: 'Disconnected.' }); });
+  const big = (on) => { document.body.classList.toggle('mon-big', on); window.scrollTo(0, 0); };
+  $('lnBig').addEventListener('click', () => big(true));
+  $('lnExit').addEventListener('click', () => big(false));
 
   $('monClub').innerHTML = '<option value="">All clubs</option>' + CLUBS.map((c) => `<option>${c}</option>`).join('');
   $('monClub').addEventListener('change', () => { M.club = $('monClub').value || null; M.sel = null; render(); });
