@@ -1,7 +1,7 @@
-import * as g from './src/core.js';
-import { initMonitor } from './src/monitor.js';
-import { initRange } from './src/range.js';
-import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js';
+import * as g from './src/core.js?v=15';
+import { initMonitor } from './src/monitor.js?v=15';
+import { initRange } from './src/range.js?v=15';
+import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=15';
 
 const $ = (id) => document.getElementById(id);
 const CLUBS = ['Driver', '3W', '5W', '4i', '5i', '6i', '7i', '8i', '9i', 'PW', 'GW', 'SW', 'LW'];
@@ -404,7 +404,7 @@ if (S.fx !== false) startFx();
 let tiltOn = false;
 async function startFx() {
   try {
-    const m = await import('./fx.bundle.js');
+    const m = await import('./fx.bundle.js?v=15');
     if (!tiltOn) { m.initTilt(); tiltOn = true; }
     fx = m.initFx();
   } catch { document.body.classList.add('fx-off'); }

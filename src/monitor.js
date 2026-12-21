@@ -1,6 +1,6 @@
 // Launch monitor tab: a nine-number shot readout, a session list and a dispersion plot.
 // Shots come from the Driving range camera or from numbers typed in (for example from a radar unit).
-import { CLUB_PRIORS } from './flight.js';
+import { CLUB_PRIORS } from './flight.js?v=15';
 
 const MPH = 2.23694;
 const SMASH = { Driver: 1.48, '3W': 1.45, '5W': 1.42, '4i': 1.38, '5i': 1.36, '6i': 1.34, '7i': 1.32, '8i': 1.3, '9i': 1.28, PW: 1.25, GW: 1.22, SW: 1.18, LW: 1.15 };
@@ -123,7 +123,7 @@ export function initMonitor({ S, store, fmt, unit, toM, CLUBS }) {
     $('lnStatus').textContent = 'Starting…';
     try {
       if (!link) {
-        const mod = await import('../link.bundle.js');
+        const mod = await import('../link.bundle.js?v=15');
         link = mod.createLink({
           onStatus: lnStatus,
           onData: (d) => {
