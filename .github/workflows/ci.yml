@@ -16,7 +16,7 @@ jobs:
         run: |
           printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | node mcp/server.js | grep -q score_differential
       - name: Build the watch server
-        run: cd watch && npm ci --no-audit --no-fund && npx wrangler deploy --dry-run
+        run: npm ci --no-audit --no-fund && npx wrangler deploy --dry-run
       - name: Open every tab in a real browser
         run: |
           npm install --no-save --no-audit --no-fund playwright

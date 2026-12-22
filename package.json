@@ -10,7 +10,8 @@
     "build:fx": "esbuild src/fx.js --bundle --minify --format=esm --outfile=fx.bundle.js",
     "build:link": "esbuild src/link.js --bundle --minify --format=esm --outfile=link.bundle.js",
     "release": "node scripts/release.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "watch:dev": "wrangler dev"
   },
   "engines": {
     "node": ">=20"
@@ -18,6 +19,7 @@
   "devDependencies": {
     "esbuild": "^0.28.2",
     "peerjs": "^1.5.5",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "wrangler": "^4.0.0"
   }
 }
