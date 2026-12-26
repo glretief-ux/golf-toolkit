@@ -1,5 +1,5 @@
 // Free course data from OpenStreetMap (Nominatim + Overpass). Data is ODbL, credit OpenStreetMap contributors.
-import { centroid, haversine, pointInPolygon } from './core.js?v=27';
+import { centroid, haversine, pointInPolygon } from './core.js?v=28';
 
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 const OSM_API = 'https://api.openstreetmap.org/api/0.6/map.json';

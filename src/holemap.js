@@ -1,7 +1,8 @@
-// Draws the hole you are playing, and a map of South Africa to pick a course from. Plain SVG, no map tiles, so both work offline.
-import { centroid, haversine, toMetres } from './core.js?v=27';
-import { hazardsNear, toHoleLine } from './osm.js?v=27';
-import { SA } from './sa-outline.js?v=27';
+// Draws the hole you are playing, and a map of South Africa to pick a course from. Both are plain SVG and work offline.
+// With a connection, real aerial photos lie over the drawing. Where a photo is missing the drawing shows through.
+import { centroid, haversine, toMetres } from './core.js?v=28';
+import { hazardsNear, toHoleLine } from './osm.js?v=28';
+import { SA } from './sa-outline.js?v=28';
 
 const KY = 111195, kx = (lat) => KY * Math.cos((lat * Math.PI) / 180);
 const n1 = (v) => Math.round(v * 10) / 10;
@@ -23,7 +24,7 @@ export function holeView(course, hole, w, h, also = []) {
   const pad = 30, s = Math.min((w - 2 * pad) / Math.max(x1 - x0, 60), (h - 2 * pad) / Math.max(y1 - y0, 60));
   const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
   return {
-    s, end, tee,
+    s, end, tee, w, h,
     to: (p) => { const [x, y] = turn(p); return [n1(w / 2 + (x - mx) * s), n1(h / 2 - (y - my) * s)]; },
     back: (X, Y) => {
       const x = (X - w / 2) / s + mx, y = (h / 2 - Y) / s + my, fx = x * dy + y * dx, fy = -x * dx + y * dy;
@@ -44,13 +45,44 @@ export function pointFromGreen(line, green, dist) {
   return null;
 }
 
+/* ---------- aerial photos ---------- */
+// Photos by the South African government mapping agency (CD:NGI), served free by the OpenStreetMap community.
+export const PHOTO = { url: (z, x, y) => `https://aerial.openstreetmap.org.za/layer/ngi-aerial/${z}/${x}/${y}.jpg`, box: [-35, 16.3, -22.1, 33.1], min: 15, max: 19 };
+export const hasPhoto = (p) => !!p && p.lat > PHOTO.box[0] && p.lon > PHOTO.box[1] && p.lat < PHOTO.box[2] && p.lon < PHOTO.box[3];
+export const tileXY = (p, z) => { const s = Math.sin((p.lat * Math.PI) / 180); return [((p.lon + 180) / 360) * 2 ** z, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 2 ** z]; };
+export const tileCorner = (x, y, z) => ({ lat: (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** z))) * 180) / Math.PI, lon: (x / 2 ** z) * 360 - 180 });
+// The photo squares that cover a view, each with the matrix that turns it so the hole points up.
+export function photoTiles(v) {
+  const m = 156543.03 * Math.cos((v.tee.lat * Math.PI) / 180), z = Math.max(PHOTO.min, Math.min(PHOTO.max, Math.round(Math.log2(m * v.s * 1.3))));
+  const c = [[0, 0], [v.w, 0], [v.w, v.h], [0, v.h]].map(([x, y]) => tileXY(v.back(x, y), z)), xs = c.map((p) => p[0]), ys = c.map((p) => p[1]), out = [];
+  for (let x = Math.floor(Math.min(...xs)); x <= Math.max(...xs); x++) for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) {
+    const [o, a, b, d] = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => v.to(tileCorner(x + i, y + j, z))), q = [o, a, b, d];
+    if (Math.max(...q.map((p) => p[0])) < 0 || Math.max(...q.map((p) => p[1])) < 0 || Math.min(...q.map((p) => p[0])) > v.w || Math.min(...q.map((p) => p[1])) > v.h) continue;
+    const f = (n) => (n / 256).toFixed(5);
+    out.push({ x, y, z, at: `matrix(${f(a[0] - o[0])} ${f(a[1] - o[1])} ${f(b[0] - o[0])} ${f(b[1] - o[1])} ${o[0]} ${o[1]})` });
+  }
+  return out;
+}
+function layPhotos(g, v, onFail) {
+  const list = v ? photoTiles(v) : [], key = list.map((t) => `${t.z}/${t.x}/${t.y}${t.at}`).join();
+  if (g.dataset.key === key) return; // walking redraws the numbers every second, the photos stay
+  g.dataset.key = key; g.replaceChildren();
+  let left = list.length;
+  for (const t of list) {
+    const i = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+    i.setAttribute('width', 257); i.setAttribute('height', 257); i.setAttribute('preserveAspectRatio', 'none'); i.setAttribute('transform', t.at); // 1 extra pixel hides the seams
+    i.addEventListener('error', () => { i.remove(); if (!--left && g.dataset.key === key) onFail(); });
+    i.setAttribute('href', PHOTO.url(t.z, t.x, t.y)); g.append(i);
+  }
+}
+
 const tag = (x, y, t, cls, w, h) => { // a label that stays inside the picture
   const wide = t.length * 9.5 + 18, X = Math.max(wide / 2 + 4, Math.min(w - wide / 2 - 4, x)), Y = Math.max(18, Math.min(h - 18, y));
   return `<g class="${cls}"><rect x="${n1(X - wide / 2)}" y="${n1(Y - 14)}" width="${n1(wide)}" height="28" rx="14"/><text x="${n1(X)}" y="${n1(Y + 5.5)}">${t}</text></g>`;
 };
 
 // me: the player (or null), from: where distances start, plan: a spot the player tapped, pin: a marked pin.
-export function drawHole(svg, { course, hole, me, from, plan, pin, fmt, unit }) {
+export function drawHole(svg, { course, hole, me, from, plan, pin, fmt, unit, photo = false, onFail = () => {} }) {
   const w = svg.clientWidth, h = svg.clientHeight;
   if (!w || !h) return null;
   const v = holeView(course, hole, w, h, me ? [me] : []);
@@ -66,6 +98,11 @@ export function drawHole(svg, { course, hole, me, from, plan, pin, fmt, unit }) 
   o += (course.tees || []).filter((t) => seen(t.polygon)).map((t) => poly(t.polygon, 'hm-tee')).join('');
   o += course.hazards.filter((z) => seen(z.polygon)).map((z) => poly(z.polygon, z.type === 'water' ? 'hm-water' : 'hm-sand')).join('');
   if (hole.green) o += poly(hole.green, 'hm-green');
+  const base = o; o = '';
+  if (photo) {
+    o += strip(hole.line, 'hm-line', 0) + course.hazards.filter((z) => seen(z.polygon)).map((z) => poly(z.polygon, z.type === 'water' ? 'hm-owater' : 'hm-osand')).join('');
+    if (hole.green) o += poly(hole.green, 'hm-ogreen');
+  }
   // distance marks to the green, only where the hole is long enough
   for (const d of unit === 'yd' ? [100, 150, 200].map(toMetres) : [100, 150, 200]) {
     if (d > haversine(v.tee, v.end) - 25) continue;
@@ -88,7 +125,8 @@ export function drawHole(svg, { course, hole, me, from, plan, pin, fmt, unit }) 
     o += tag(...mid(a), `${fmt(haversine(from, plan))} ${unit}`, 'hm-tag', w, h) + tag(...mid([cx, cy]), `${fmt(haversine(plan, cup))} ${unit}`, 'hm-tag', w, h);
   }
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  svg.innerHTML = o;
+  if (svg.children.length !== 3) svg.innerHTML = '<g></g><g></g><g></g>';
+  svg.children[0].innerHTML = base; layPhotos(svg.children[1], photo ? v : null, onFail); svg.children[2].innerHTML = o;
   return v;
 }
 

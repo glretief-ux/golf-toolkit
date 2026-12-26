@@ -1,12 +1,12 @@
-import * as g from './src/core.js?v=27';
-import { initMonitor } from './src/monitor.js?v=27';
-import { initRange } from './src/range.js?v=27';
-import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=27';
-import { loadCourses, findCourses, nearCourses, courseNote, openCourse, fillHoles } from './src/courses.js?v=27';
-import { CLUBS, cleanBackup } from './src/backup.js?v=27';
-import { drawHole, drawCountry, saLatLon, saXY, SA_SIZE, awayFrom } from './src/holemap.js?v=27';
-import { initWatch } from './src/watch.js?v=27';
-import { keepAwake } from './src/wake.js?v=27';
+import * as g from './src/core.js?v=28';
+import { initMonitor } from './src/monitor.js?v=28';
+import { initRange } from './src/range.js?v=28';
+import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=28';
+import { loadCourses, findCourses, nearCourses, courseNote, openCourse, fillHoles } from './src/courses.js?v=28';
+import { CLUBS, cleanBackup } from './src/backup.js?v=28';
+import { drawHole, drawCountry, hasPhoto, saLatLon, saXY, SA_SIZE, awayFrom } from './src/holemap.js?v=28';
+import { initWatch } from './src/watch.js?v=28';
+import { keepAwake } from './src/wake.js?v=28';
 
 const $ = (id) => document.getElementById(id);
 
@@ -330,7 +330,7 @@ function renderHazards(h, from, t) {
 }
 
 /* ---------- hole map ---------- */
-let view = null;
+let view = null, photoOut = null; // photoOut: the hole whose photo did not load
 function renderMap() {
   const h = hole(), drawn = !!(h?.line.length || h?.green);
   // Without a picture the left side of an iPad would stay empty, so the lower cards move there. On a phone nothing changes.
@@ -340,19 +340,25 @@ function renderMap() {
   $('holeMap').toggleAttribute('hidden', !drawn); $('mapNone').hidden = drawn; $('planBar').hidden = !drawn;
   if (!drawn) { $('mapNone').textContent = `Hole ${h.ref ?? holeIdx + 1} is not on OpenStreetMap yet, so there is no picture of it. You can still mark the green and get distances to it.`; return; }
   const from = origin(), pin = pinHere(), me = from?.me && awayFrom({ holes: [h] }, pos) < 250 ? pos : null; // on another hole you would shrink the picture
-  view = drawHole($('holeMap'), { course, hole: h, me, from: from?.at, plan, pin, fmt, unit: unit() });
+  const can = hasPhoto(h.line[0] || h.green?.[0]);
+  view = drawHole($('holeMap'), { course, hole: h, me, from: from?.at, plan, pin, fmt, unit: unit(), photo: can && S.photo !== false && photoOut !== h, onFail: () => { photoOut = h; renderMap(); } });
+  const shown = can && S.photo !== false && photoOut !== h;
+  $('mapKind').hidden = !can; $('photoBy').hidden = !shown;
+  $('kindPhoto').setAttribute('aria-pressed', String(S.photo !== false)); $('kindDraw').setAttribute('aria-pressed', String(S.photo === false));
   $('planClear').hidden = !plan;
   if (plan && from) {
     const club = g.recommendClub(g.playsLike({ distance: g.haversine(from.at, plan), ...conditions() }), g.bagFromShots(byClub()));
     const inside = course.hazards.find((z) => g.pointInPolygon(plan, z.polygon));
     $('planText').innerHTML = `<b>${fmt(g.haversine(from.at, plan))} ${unit()}</b> to this spot${club ? ` with your ${esc(club.club)}` : ''}, <b>${fmt(g.haversine(plan, pin || view?.end || plan))} ${unit()}</b> left${inside ? `. That is in the ${inside.type === 'water' ? 'water' : 'bunker'}` : ''}`;
-  } else $('planText').textContent = 'Tap the map to plan a shot. The light strip shows the line of play, not the real edge of the fairway.';
+  } else $('planText').textContent = shown ? 'Tap the photo to plan a shot. It can be a few years old, so trust your eyes for new bunkers.' : `${can && S.photo !== false ? 'The photo did not load, so this is the drawing. ' : ''}Tap the map to plan a shot. The light strip shows the line of play, not the real edge of the fairway.`;
 }
 $('holeMap').addEventListener('click', (e) => {
   if (!view || !origin()) return;
   const b = $('holeMap').getBoundingClientRect();
   plan = view.back(e.clientX - b.left, e.clientY - b.top); renderMap();
 });
+$('kindPhoto').addEventListener('click', () => { S.photo = true; photoOut = null; store.save(); renderMap(); });
+$('kindDraw').addEventListener('click', () => { S.photo = false; store.save(); renderMap(); });
 $('planClear').addEventListener('click', () => { plan = null; renderMap(); });
 { let was = ''; new ResizeObserver(([e]) => { const now = `${Math.round(e.contentRect.width)}x${Math.round(e.contentRect.height)}`; if (now !== was && e.contentRect.width) { was = now; requestAnimationFrame(renderMap); } }).observe($('holeMap')); }
 
@@ -668,7 +674,7 @@ if (S.fx !== false) startFx();
 let tiltOn = false;
 async function startFx() {
   try {
-    const m = await import('./fx.bundle.js?v=27');
+    const m = await import('./fx.bundle.js?v=28');
     if (!tiltOn) { m.initTilt(); tiltOn = true; }
     fx = m.initFx();
   } catch { document.body.classList.add('fx-off'); }

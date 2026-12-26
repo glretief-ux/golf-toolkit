@@ -20,7 +20,7 @@ Paid golf apps and data services (Arccos, 18Birdies, Golfshot, GolfKit and other
 - **A dependency-free JavaScript library** (`src/core.js`, `src/flight.js`, `src/swing.js`) you can reuse.
 - **An MCP server** (`mcp/server.js`) so Claude and other agents can call the same maths.
 
-Course maps come from OpenStreetMap. Rounds and shots stay on the phone. The exceptions are optional: the device link sends shot numbers to your own second device, and the Apple Watch feature sends your position to your own server when you press.
+Course maps come from OpenStreetMap. Aerial photos (South Africa only) are loaded from aerial.openstreetmap.org.za while you look at a hole; choose Drawing to switch them off. Rounds and shots stay on the phone. The exceptions are optional: the device link sends shot numbers to your own second device, and the Apple Watch feature sends your position to your own server when you press.
 
 ## Install on iPhone
 
@@ -34,7 +34,7 @@ It works offline after the first load. Course search and elevation need a connec
 
 | Area | What you get |
 |---|---|
-| **Play** | All South African courses on OpenStreetMap built in (search, near me, by province), worldwide course search, a tap-a-dot map of South Africa, a drawn map of every mapped hole (tap it to plan a shot), front, centre and back distances from the tee or live by GPS, hazard carries, auto hole switching, mark-a-pin for unmapped courses, plays-like distance (slope, temperature, wind, altitude), club suggestion, GPS shot measuring, 12-minute warm-up checklist |
+| **Play** | All South African courses on OpenStreetMap built in (search, near me, by province), worldwide course search, a tap-a-dot map of South Africa, an aerial photo or drawing of every mapped hole with its greens and bunkers outlined (tap it to plan a shot), front, centre and back distances from the tee or live by GPS, hazard carries, auto hole switching, mark-a-pin for unmapped courses, plays-like distance (slope, temperature, wind, altitude), club suggestion, GPS shot measuring, 12-minute warm-up checklist |
 | **Score** | 18-hole scorecard with strokes received, net score, Stableford, optional putts, fairways and greens per hole |
 | **Index** | WHS-style handicap index, round history, performance card (scoring average, putts, fairways, greens, up and down), differential trend, plain-language focus areas taken from your own numbers |
 | **Putt** | Simulated putt read from length, stimp and slope, with slope measured by the phone's motion sensors |

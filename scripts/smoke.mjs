@@ -22,6 +22,7 @@ for (const [size, viewport] of Object.entries({ phone: { width: 390, height: 844
   for (const [name, data] of Object.entries(saved)) {
     const pg = await (await b.newContext({ viewport, serviceWorkers: 'block' })).newPage();
     pg.on('pageerror', (e) => bad.push(`${size}, ${name}: ${e.message}`));
+    await pg.route('https://aerial.openstreetmap.org.za/**', (r) => r.abort()); // no photos: the drawing must still work
     if (data) await pg.addInitScript((d) => localStorage.setItem('gt', d), JSON.stringify(data));
     await pg.goto(url); await pg.waitForTimeout(1200);
     for (const t of ['play', 'score', 'hcap', 'putt', 'bag', 'range', 'monitor']) {

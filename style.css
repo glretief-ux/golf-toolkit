@@ -344,12 +344,21 @@ nav button.on::after{bottom:-2px}
 .hm-green{fill:#a6e58a;stroke:#d8f7c6;stroke-width:1.5}.hm-green2{fill:#5fa865}
 .hm-tee{fill:#7cc47f}.hm-sand{fill:#f0deaa}.hm-water{fill:#4aa8dc}
 .hm-mark{stroke:#fff;stroke-width:2;stroke-dasharray:5 5;opacity:.75}
-.hm-num{fill:#fff;font-size:16px;font-weight:700;paint-order:stroke;stroke:#2c6a3f;stroke-width:4px}
+.hm-num{fill:#fff;font-size:18px;font-weight:750;paint-order:stroke;stroke:#12321f;stroke-width:5px;stroke-linejoin:round}
 .hm-start{fill:#fff;stroke:#0e3b2a;stroke-width:2}
 .hm-plan{fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round}
 .hm-ring{fill:#ffffff30;stroke:#fff;stroke-width:3}.hm-dot{fill:#fff}
 .hm-tag rect{fill:#0b1f15}.hm-tag text{fill:#fff;font-size:17px;font-weight:750;text-anchor:middle}
 .hm-halo{fill:#2f8cff44}.hm-me{fill:#2f8cff;stroke:#fff;stroke-width:3}
+
+.mapBox{position:relative}
+#mapKind{display:flex;gap:6px;padding:8px}
+#mapKind button{flex:1;min-height:46px;border:0;border-radius:12px;background:var(--soft);color:var(--mut);font:inherit;font-size:1rem;font-weight:700}
+#mapKind button[aria-pressed=true]{background:var(--brand);color:#fff}
+@media (prefers-color-scheme:dark){#mapKind button[aria-pressed=true]{color:#04180d}}
+#photoBy{position:absolute;right:0;bottom:0;padding:4px 10px;background:#0b1f15cc;color:#fff;font-size:.62rem;text-decoration:none;border-radius:10px 0 0 0}
+.hm-line{fill:none;stroke:#fff;stroke-width:2.5!important;stroke-dasharray:2 9;stroke-linecap:round;opacity:.9}
+.hm-ogreen{fill:#a6e58a33;stroke:#c8ff9e;stroke-width:3}.hm-osand{fill:none;stroke:#ffd84a;stroke-width:2.5}.hm-owater{fill:#4aa8dc33;stroke:#59c8ff;stroke-width:2.5}
 
 .hz{display:flex;align-items:center;gap:12px}
 #hazards b{display:block}#hazards small{display:block;font-size:.78rem;font-weight:500;color:var(--mut)}
@@ -359,12 +368,12 @@ nav button.on::after{bottom:-2px}
   .sa-land{fill:#1a3226;stroke:#345a45}.sa-some{fill:#5d8570}.sa-full{fill:#7be08f}
   .sa-town{fill:#e3f0e8;stroke:#1a3226}
   .k.full{background:#7be08f}.k.some{background:#5d8570}
-  .hm-rough{fill:#1d4a2e}.hm-other{stroke:#245637}.hm-edge{stroke:#2d6640}.hm-fair{stroke:#3f8550}.hm-green2{fill:#3f7c4b}.hm-tee{fill:#5da565}.hm-num{stroke:#1d4a2e}
+  .hm-rough{fill:#1d4a2e}.hm-other{stroke:#245637}.hm-edge{stroke:#2d6640}.hm-fair{stroke:#3f8550}.hm-green2{fill:#3f7c4b}.hm-tee{fill:#5da565}
 }
 @media (min-width:900px){
   #play.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
   #play .col{display:flex;flex-direction:column;gap:14px;min-width:0}
-  #holeMap{height:max(440px,calc(100vh - 400px))}
+  #holeMap{height:max(440px,calc(100vh - 462px))}
   #holeStrip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));margin:14px 0 0;padding:0;overflow:visible}
   #holeStrip[hidden]{display:none}
 }

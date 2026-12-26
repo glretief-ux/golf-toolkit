@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { holeView, pointFromGreen, saXY, saLatLon, awayFrom } from '../src/holemap.js';
+import { photoTiles, tileXY, tileCorner, hasPhoto, holeView, pointFromGreen, saXY, saLatLon, awayFrom } from '../src/holemap.js';
 import { hazardsNear } from '../src/osm.js';
 import { unpackCourse } from '../src/courses.js';
 import { centroid, haversine, hazardCarries } from '../src/core.js';
@@ -29,6 +29,19 @@ test('distance marks sit at the right distance from the green', () => {
 test('a bunker halfway down a straight hole is listed', () => {
   const hole = { line: [{ lat: 0, lon: 0 }, { lat: 0.003, lon: 0 }], green: null }, near = { polygon: [{ lat: 0.0015, lon: 0.0002 }] }, far = { polygon: [{ lat: 0.0015, lon: 0.001 }] };
   assert.deepEqual(hazardsNear({ hazards: [near, far] }, hole), [near]);
+});
+test('aerial photos cover the whole picture and lie on the right spot', () => {
+  for (const [w, h] of [[416, 560], [640, 632]]) for (const hole of humewood.holes) {
+    const v = holeView(humewood, hole, w, h), tiles = photoTiles(v), z = tiles[0].z;
+    assert.ok(tiles.length < 45, `${tiles.length} squares`);
+    for (const X of [1, w / 2, w - 1]) for (const Y of [1, h / 2, h - 1]) { const [x, y] = tileXY(v.back(X, Y), z).map(Math.floor); assert.ok(tiles.some((t) => t.x === x && t.y === y)); }
+    const c = centroid(hole.green || hole.line), [x, y] = tileXY(c, z), t = tiles.find((q) => q.x === Math.floor(x) && q.y === Math.floor(y));
+    const [a, b, cc, d, e, f] = t.at.match(/-?[\d.]+/g).map(Number), u = (x % 1) * 256, k = (y % 1) * 256, at = v.to(c);
+    assert.ok(Math.hypot(a * u + cc * k + e - at[0], b * u + d * k + f - at[1]) < 1);
+  }
+  const p = tileCorner(...tileXY({ lat: -34, lon: 25.67 }, 17), 17);
+  assert.ok(Math.abs(p.lat + 34) < 1e-9 && Math.abs(p.lon - 25.67) < 1e-9);
+  assert.ok(hasPhoto({ lat: -34, lon: 25.67 }) && !hasPhoto({ lat: 50.8, lon: 4.3 }));
 });
 test('country map converts both ways', () => {
   const p = saLatLon(...saXY(-33.96, 25.6));
