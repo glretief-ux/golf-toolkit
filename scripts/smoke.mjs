@@ -18,7 +18,7 @@ const oldShot = { club: '7i', t: 1, src: 'camera', ball: 45, swing: 34, smash: 1
 const saved = { fresh: null, 'swing mode': { range: { mode: 'swing' } }, 'old data': { units: 'yd', diffs: [18.2, 17, 20.1], shots: [{ club: '7i', carry: 140, offline: 3 }, { club: '7i', carry: 144, offline: -6 }], mon: { shots: [oldShot], sel: 0 } } };
 const bad = [];
 const b = await chromium.launch();
-for (const [size, viewport] of Object.entries({ phone: { width: 390, height: 844 }, ipad: { width: 1194, height: 834 } })) {
+for (const [size, viewport] of Object.entries({ phone: { width: 390, height: 844 }, big_phone: { width: 440, height: 956 }, ipad: { width: 1194, height: 834 }, ipad_portrait: { width: 1032, height: 1376 } })) {
   for (const [name, data] of Object.entries(saved)) {
     const pg = await (await b.newContext({ viewport, serviceWorkers: 'block' })).newPage();
     pg.on('pageerror', (e) => bad.push(`${size}, ${name}: ${e.message}`));
@@ -30,10 +30,18 @@ for (const [size, viewport] of Object.entries({ phone: { width: 390, height: 844
       const over = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (over > 1) bad.push(`${size}, ${name}: ${t} is ${over}px too wide`);
     }
-    await pg.click('nav button[data-tab=play]'); await pg.fill('#courseQ', 'humewood'); await pg.click('#courseGo');
-    await pg.waitForSelector('#courseList .tap'); await pg.click('#courseList .tap'); await pg.waitForFunction(() => document.getElementById('holeTitle').textContent === 'Hole 1');
-    await pg.fill('#courseQ', 'carnarvon'); await pg.click('#courseGo'); await pg.waitForSelector('#courseList .tap'); await pg.click('#courseList .tap');
+    await pg.click('nav button[data-tab=play]');
+    await pg.waitForSelector('#saMap .sa-full'); await pg.click('#saMap'); await pg.waitForSelector('#courseList .tap'); await pg.click('#showSa');
+    await pg.fill('#courseQ', 'humewood'); await pg.click('#courseGo');
+    await pg.click('#courseList .tap'); await pg.waitForFunction(() => document.getElementById('holeTitle').textContent === 'Hole 1');
+    if (!(+(await pg.textContent('#dCenter')) > 100)) bad.push(`${size}, ${name}: no distance from the tee`);
+    await pg.click('#holeStrip [data-h="4"]'); await pg.click('#holeMap');
+    if (!/left/.test(await pg.textContent('#planText'))) bad.push(`${size}, ${name}: tapping the hole map did nothing`);
+    await pg.click('#courseChange'); await pg.fill('#courseQ', 'carnarvon'); await pg.click('#courseGo'); await pg.click('#courseList .tap');
     await pg.waitForFunction(() => /mark the green/.test(document.getElementById('holeSub').textContent));
+    await pg.click('#courseChange'); await pg.click('#recent [data-r]'); await pg.waitForSelector('#holeMap .hm-green');
+    const over = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (over > 1) bad.push(`${size}, ${name}: play with a course is ${over}px too wide`);
     if ((await pg.textContent('#ver')).startsWith('Error')) bad.push(`${size}, ${name}: ${await pg.textContent('#ver')}`);
     await pg.context().close();
   }

@@ -256,7 +256,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,.filebtn:focus-within
   .tab.active:not(#range),#range #rgBallPane:not([hidden]),#range #rgSwingPane:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
   .tab .card{margin-bottom:0}
   #range>.card{margin-bottom:14px}
-  #monitor>.monCard,#play>.hero,#hcap>.hero,#rgResult,#swResult{grid-column:1/-1}
+  #monitor>.monCard,#hcap>.hero,#rgResult,#swResult{grid-column:1/-1}
   nav button{font-size:.8rem}
   h1{font-size:1.2rem}h1 small{font-size:.68rem}
 }
@@ -268,7 +268,6 @@ body.mon-big #monitor{display:block}
 nav button.on::after{bottom:-2px}
 @media (max-width:480px){h1 small{letter-spacing:.02em;font-size:.56rem;white-space:nowrap}header{padding-left:12px;padding-right:12px}header .row{gap:6px}.chip{padding:6px 11px}.dc>em{left:6px;top:5px;font-size:.58rem}}
 @media (min-width:900px){
-  #play>.card:first-child{grid-column:1/-1}
   #perfCard{grid-row:span 2}
   nav br{display:none}
 }
@@ -286,5 +285,87 @@ nav button.on::after{bottom:-2px}
 .walink{margin:12px 0}.walink code{display:block;margin:6px 0;padding:10px;border-radius:10px;background:var(--soft);font-size:.8rem;word-break:break-all;-webkit-user-select:all;user-select:all}
 .washot{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.washot>span{flex:1}.washot select{flex:0 0 44%;min-height:46px}.washot .btn{flex:0 0 auto}
 .guide a{color:var(--brand-d)}
-@media (min-width:900px){#watchCard[open]{grid-column:1/-1}}
 #waShots label,#waRounds label{margin-top:16px}#waOn details.more{margin-top:12px}
+
+/* ---------- play tab: one column on a phone, map beside the numbers on an iPad ---------- */
+#play.active{display:flex;flex-direction:column;gap:12px}
+#play .col{display:contents}
+#play .card{margin:0;min-width:0}
+#courseCard{order:1}#play .hero{order:2}#mapCard{order:3}#shotCard{order:4}#hazCard{order:5}#condCard{order:6}#watchCard{order:7}#warmCard{order:8}
+#play h2,#play .card>summary{font-size:1.05rem;font-weight:750;letter-spacing:-.01em;margin:0;color:var(--ink)}
+#play .muted{font-size:.86rem}
+#play .hero .muted{color:#cfe5d9}
+#play .lbl{font-size:.78rem;letter-spacing:.06em;text-transform:none;color:#cfe5d9;font-weight:600}
+#play .card>summary{display:flex;align-items:center;gap:10px;min-height:44px;margin:-6px 0;cursor:pointer;list-style:none}
+#play .card>summary::-webkit-details-marker{display:none}
+#play .card>summary span{margin-left:auto;font-size:.86rem;font-weight:600;color:var(--mut);text-align:right}
+#play .card>summary::after{content:"";flex:none;width:11px;height:11px;margin:0 6px 6px 4px;border:solid var(--brand-d);border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .15s}
+#play .card>summary:not(:has(span))::after{margin-left:auto}
+#play .card[open]>summary::after{transform:translateY(5px) rotate(225deg)}
+#play .card[open]>summary{margin-bottom:6px}
+
+#courseBar{display:flex;align-items:center;gap:12px}
+#courseBar>div{flex:1;min-width:0}
+#courseBar b{display:block;font-size:1.1rem;font-weight:750;line-height:1.2}
+#courseBar .muted{margin:0}
+#courseBar .btn{flex:none}
+#courseBar:not([hidden])+#coursePick{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+#courseStatus:empty,#condNote:empty,#playsLike:empty{display:none}
+#recent{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{font:inherit;font-size:.9rem;font-weight:650;min-height:46px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);color:var(--brand-d)}
+.btn.wide{width:100%;margin-top:10px}
+#courseList:empty~#showSa{display:none}
+#courseList:not(:empty)~#saBox{display:none}
+#saMap{display:block;width:100%;height:auto;aspect-ratio:1000/875;margin-top:8px;cursor:pointer}
+.sa-land{fill:#dcebe1;stroke:#a9c9b5;stroke-width:3}
+.sa-some{fill:#7fa48e}.sa-full{fill:#12803f}
+.sa-town{font-size:31px;font-weight:650;fill:#24382d;paint-order:stroke;stroke:#dcebe1;stroke-width:9px;stroke-linejoin:round;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px}.legend span{display:flex;align-items:center;gap:8px}
+.k{flex:none;width:14px;height:14px;border-radius:50%;display:inline-block}
+.k.full{background:#12803f}.k.some{background:#7fa48e;width:9px;height:9px}
+.k.bunker{background:#ecd9a0;border:1.5px solid #c9ac5c}.k.water{background:#4aa8dc}
+
+.yards.one{grid-template-columns:1fr}.yards.one>:not(.mid){display:none}
+#play .hero>.row{margin-top:12px}
+#holeStrip{display:flex;gap:6px;overflow-x:auto;margin:14px -16px 0;padding:2px 16px 4px;scrollbar-width:none;position:relative}
+#holeStrip::-webkit-scrollbar{display:none}
+#holeStrip button{flex:0 0 48px;height:48px;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff14;color:#fff;font:inherit;font-size:1rem;font-weight:700}
+#holeStrip button.off{border-style:dashed;background:none;color:#a9cdb9}
+#holeStrip button.on{background:#fff;color:#0e3b2a;border:0}
+
+#mapCard{padding:0;overflow:hidden}
+#holeMap{display:block;width:100%;height:min(62vh,560px);cursor:crosshair}
+#mapNone{padding:16px;margin:0}
+#planBar{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:70px;font-size:.95rem;line-height:1.3}
+#planBar span{flex:1}#planBar .btn{flex:none}
+.hm-rough{fill:#2c6a3f}
+.hm-other,.hm-edge,.hm-fair{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hm-other{stroke:#357a49}.hm-edge{stroke:#3f8a51}.hm-fair{stroke:#56a562}
+.hm-green{fill:#a6e58a;stroke:#d8f7c6;stroke-width:1.5}.hm-green2{fill:#5fa865}
+.hm-tee{fill:#7cc47f}.hm-sand{fill:#f0deaa}.hm-water{fill:#4aa8dc}
+.hm-mark{stroke:#fff;stroke-width:2;stroke-dasharray:5 5;opacity:.75}
+.hm-num{fill:#fff;font-size:16px;font-weight:700;paint-order:stroke;stroke:#2c6a3f;stroke-width:4px}
+.hm-start{fill:#fff;stroke:#0e3b2a;stroke-width:2}
+.hm-plan{fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round}
+.hm-ring{fill:#ffffff30;stroke:#fff;stroke-width:3}.hm-dot{fill:#fff}
+.hm-tag rect{fill:#0b1f15}.hm-tag text{fill:#fff;font-size:17px;font-weight:750;text-anchor:middle}
+.hm-halo{fill:#2f8cff44}.hm-me{fill:#2f8cff;stroke:#fff;stroke-width:3}
+
+.hz{display:flex;align-items:center;gap:12px}
+#hazards b{display:block}#hazards small{display:block;font-size:.78rem;font-weight:500;color:var(--mut)}
+.hzd{display:flex;gap:10px;text-align:right}.hzd>span{min-width:3.4em;font-size:1.15rem;font-weight:750}
+.btn[disabled]{box-shadow:none}
+@media (prefers-color-scheme:dark){
+  .sa-land{fill:#1a3226;stroke:#345a45}.sa-some{fill:#5d8570}.sa-full{fill:#7be08f}
+  .sa-town{fill:#e3f0e8;stroke:#1a3226}
+  .k.full{background:#7be08f}.k.some{background:#5d8570}
+  .hm-rough{fill:#1d4a2e}.hm-other{stroke:#245637}.hm-edge{stroke:#2d6640}.hm-fair{stroke:#3f8550}.hm-green2{fill:#3f7c4b}.hm-tee{fill:#5da565}.hm-num{stroke:#1d4a2e}
+}
+@media (min-width:900px){
+  #play.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+  #play .col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  #holeMap{height:max(440px,calc(100vh - 400px))}
+  #holeStrip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));margin:14px 0 0;padding:0;overflow:visible}
+  #holeStrip[hidden]{display:none}
+}
+@media (min-width:1200px){main:has(#play.active){max-width:1320px}}

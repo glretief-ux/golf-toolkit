@@ -1,8 +1,8 @@
 // Driving range tab: camera ball tracking, shot fit, swing analysis UI.
-import { ShotTracker, toGray, ballLook, findRestingBall } from './tracker.js?v=26';
-import { makeCamera, focalFromFov, fitShot, shapeLabel, toMph } from './flight.js?v=26';
-import { analyseSwing, LM } from './swing.js?v=26';
-import { keepAwake } from './wake.js?v=26';
+import { ShotTracker, toGray, ballLook, findRestingBall } from './tracker.js?v=27';
+import { makeCamera, focalFromFov, fitShot, shapeLabel, toMph } from './flight.js?v=27';
+import { analyseSwing, LM } from './swing.js?v=27';
+import { keepAwake } from './wake.js?v=27';
 
 const $ = (id) => document.getElementById(id);
 const QUALITY = { '720': { w: 1280, h: 720, proc: 640 }, '1080': { w: 1920, h: 1080, proc: 960 }, '2160': { w: 3840, h: 2160, proc: 1280 } };

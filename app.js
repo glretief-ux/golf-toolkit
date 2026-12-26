@@ -1,11 +1,12 @@
-import * as g from './src/core.js?v=26';
-import { initMonitor } from './src/monitor.js?v=26';
-import { initRange } from './src/range.js?v=26';
-import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=26';
-import { loadCourses, findCourses, nearCourses, courseNote, openCourse, fillHoles } from './src/courses.js?v=26';
-import { CLUBS, cleanBackup } from './src/backup.js?v=26';
-import { initWatch } from './src/watch.js?v=26';
-import { keepAwake } from './src/wake.js?v=26';
+import * as g from './src/core.js?v=27';
+import { initMonitor } from './src/monitor.js?v=27';
+import { initRange } from './src/range.js?v=27';
+import { searchCourses, fetchCourseFeatures, nearestHole, hazardsNear } from './src/osm.js?v=27';
+import { loadCourses, findCourses, nearCourses, courseNote, openCourse, fillHoles } from './src/courses.js?v=27';
+import { CLUBS, cleanBackup } from './src/backup.js?v=27';
+import { drawHole, drawCountry, saLatLon, saXY, SA_SIZE, awayFrom } from './src/holemap.js?v=27';
+import { initWatch } from './src/watch.js?v=27';
+import { keepAwake } from './src/wake.js?v=27';
 
 const $ = (id) => document.getElementById(id);
 
@@ -35,6 +36,7 @@ const toM = (v) => (S.units === 'yd' ? g.toMetres(v) : v);
 const WARM = ['Walk and swing slow: 2 minutes of easy mobility', '10 half swings with a wedge', '10 full swings with a mid iron', '5 drives, finish each one', '10 chips to one target', '10 putts from 1 m, then 5 long lag putts', 'Pick one swing thought for the round'];
 function renderWarm() {
   if (S.warm?.day !== today()) S.warm = { day: today(), done: [] };
+  $('warmNow').textContent = S.warm.done.length ? `${S.warm.done.length} of ${WARM.length} done` : '';
   $('warmList').innerHTML = WARM.map((t, i) => `<button class="chk${S.warm.done.includes(i) ? ' on' : ''}" data-w="${i}">${esc(t)}</button>`).join('');
 }
 $('warmList').addEventListener('click', (e) => {
@@ -47,6 +49,7 @@ document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click
   document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === b.dataset.tab));
   window.scrollTo(0, 0);
+  if (b.dataset.tab === 'play') { renderHole(); }
   if (b.dataset.tab === 'bag') renderBag();
   if (b.dataset.tab === 'hcap') renderIndex();
   if (b.dataset.tab === 'monitor') monitor.render();
@@ -66,7 +69,7 @@ function showLocal(list, far, inProv) {
 let searchNo = 0;
 $('courseGo').addEventListener('click', async () => {
   const q = $('courseQ').value.trim(), no = ++searchNo;
-  if (!q) return;
+  if (!q) { $('courseQ').focus(); return; }
   $('provBox').hidden = true; $('courseList').innerHTML = ''; cs('Searching…');
   const mine = await loadCourses().then((all) => findCourses(all, q)).catch(() => []);
   if (no !== searchNo) return;
@@ -100,7 +103,7 @@ $('courseAll').addEventListener('click', async () => {
     const all = await loadCourses(), count = {};
     all.forEach((c) => { count[c.prov] = (count[c.prov] || 0) + 1; });
     $('provSel').innerHTML = '<option value="">Choose a province</option>' + Object.keys(count).sort().map((k) => `<option value="${esc(k)}">${esc(k)} (${count[k]})</option>`).join('');
-    $('provBox').hidden = false; cs(`${all.length} courses in South Africa.`);
+    $('provBox').hidden = false; cs('');
   } catch { cs('The course list could not load. Connect once and try again.'); }
 });
 $('provSel').addEventListener('change', async () => {
@@ -110,16 +113,60 @@ $('provSel').addEventListener('change', async () => {
 });
 $('courseQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('courseGo').click(); });
 
+// The map of South Africa: tap a place to see the courses around it.
+async function renderCountry() {
+  if ($('saMap').innerHTML || $('coursePick').hidden) return;
+  try { drawCountry($('saMap'), await loadCourses()); } catch { /* the search still works */ }
+}
+$('saMap').addEventListener('click', async (e) => {
+  const b = $('saMap').getBoundingClientRect(), x = ((e.clientX - b.left) / b.width) * SA_SIZE[0], y = ((e.clientY - b.top) / b.height) * SA_SIZE[1], no = ++searchNo;
+  const all = await loadCourses().catch(() => []); if (no !== searchNo || !all.length) return;
+  // The bright dots are easy to aim for, so a tap on or beside one puts that course first.
+  const at = saLatLon(x, y), hit = all.filter((c) => c.holes >= 9 && !c.approx).map((c) => { const [cx, cy] = saXY(c.lat, c.lon); return { c, d: (Math.hypot(cx - x, cy - y) * b.width) / SA_SIZE[0] }; }).filter((q) => q.d < 22).sort((p, q) => p.d - q.d).map((q) => q.c);
+  const near = nearCourses(all, at, 12);
+  $('provBox').hidden = true; $('courseList').innerHTML = ''; showLocal([...hit, ...near.filter((c) => !hit.some((q) => q.id === c.id))].slice(0, 14)); cs('Courses around that spot. Tap yours.');
+});
+$('showSa').addEventListener('click', () => { searchNo++; $('courseList').innerHTML = ''; $('provBox').hidden = true; $('courseQ').value = ''; cs(''); });
+
+// The last few courses, for one-tap loading.
+const recents = () => { try { const r = JSON.parse(localStorage.getItem('gt-recent')); return Array.isArray(r) ? r.filter((x) => x?.name) : []; } catch { return []; } };
+function remember(c) {
+  try { localStorage.setItem('gt-recent', JSON.stringify([c, ...recents().filter((x) => x.name !== c.name)].slice(0, 4))); } catch { /* storage full */ }
+}
+function renderRecent() {
+  const list = recents().filter((c) => c.name !== course?.name);
+  $('recent').hidden = !list.length;
+  $('recent').innerHTML = list.map((c, i) => `<button class="pill" data-r="${i}">${esc(c.name)}</button>`).join('');
+  $('recent').list = list;
+}
+$('recent').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-r]'); if (!b) return;
+  const r = $('recent').list[+b.dataset.r];
+  if (!r.id) { loadCourse(r); return; }
+  const c = (await loadCourses().catch(() => [])).find((x) => x.id === r.id);
+  if (c) loadLocal(c); else cs('That course could not load. Check your connection and tap it again.');
+});
+let picking = false; // the course search is open although a course is loaded
+function paintPicker() {
+  $('courseBar').hidden = !course; $('coursePick').hidden = !!course && !picking;
+  $('courseChange').textContent = picking ? 'Close' : 'Change'; $('courseChange').setAttribute('aria-expanded', String(picking));
+  $('pickTitle').textContent = course ? 'Choose another course' : 'Where are you playing?';
+  renderRecent(); renderCountry();
+}
+$('courseChange').addEventListener('click', () => { picking = !picking; $('courseList').innerHTML = ''; $('provBox').hidden = true; $('courseQ').value = ''; cs(''); paintPicker(); });
+
 let watch = null;
-function useCourse(got, name) {
-  course = got; course.name = name;
-  $('courseList').innerHTML = ''; $('provBox').hidden = true;
+function useCourse(got, name, src) {
+  course = got; course.name = name; picking = false; plan = null;
+  if (src) remember(src);
+  $('courseList').innerHTML = ''; $('provBox').hidden = true; $('courseQ').value = ''; cs('');
   holeIdx = 0; autoHold = null; keepCourse(true); showCourse(); prefillCard(); renderHole();
+  if ($('play').classList.contains('active')) window.scrollTo(0, 0);
   watch?.sync();
 }
 async function loadLocal(c) {
   cs(`Loading ${c.name}…`);
-  try { const got = await openCourse(c); got.id = c.id; useCourse(got, c.name); } catch { cs('That course map could not load. Check your connection and tap it again.'); }
+  try { const got = await openCourse(c); got.id = c.id; useCourse(got, c.name, { id: c.id, name: c.name }); } catch { cs('That course map could not load. Check your connection and tap it again.'); }
 }
 let loadingCourse = false;
 async function loadCourse(r) {
@@ -129,7 +176,7 @@ async function loadCourse(r) {
   try {
     const got = await fetchCourseFeatures({ lat: r.lat, lon: r.lon, box: r.box });
     if (!got.holes.length) { $('courseStatus').textContent = `${r.name} has no hole map on OpenStreetMap yet. Try another result, or use Mark pin.`; return; }
-    useCourse(fillHoles(got), r.name);
+    useCourse(fillHoles(got), r.name, { name: r.name, lat: r.lat, lon: r.lon, box: r.box });
   } catch { $('courseStatus').textContent = navigator.onLine === false ? 'You are offline. Connect to load a course.' : 'All the free map servers are busy right now. Wait a minute, then tap the course again.'; } finally { loadingCourse = false; }
 }
 // The loaded course is kept on the phone, so it survives a reload or a lost signal in the middle of a round.
@@ -141,7 +188,9 @@ function keepCourse(whole) {
 }
 function showCourse() {
   const n = course.holes.length, ok = course.holes.filter((h) => h.green || h.line.length).length;
-  cs(`${course.name}: ${ok === n ? `${n} holes, ${course.greens.length} greens` : `${ok} of ${n} holes on the map. On the others, stand in the middle of the green once and tap Mark pin. It is remembered for next time.`}`);
+  $('courseName').textContent = course.name;
+  $('courseInfo').textContent = ok === n ? `${n} holes` : `${ok} of ${n} holes on the map`;
+  paintPicker();
 }
 try {
   const kept = JSON.parse(localStorage.getItem('gt-course') || 'null');
@@ -150,40 +199,50 @@ try {
 const hole = () => course?.holes[holeIdx] || null;
 // After choosing a hole by hand, GPS leaves it alone until you walk on to a different hole.
 let autoHold = null;
-function pickHole(by) {
+let plan = null; // the spot tapped on the hole map
+function goHole(i) {
   if (!course) return;
-  holeIdx = (holeIdx + by + course.holes.length) % course.holes.length;
-  autoHold = pos ? course.holes.indexOf(nearestHole(course, pos)) : null;
+  holeIdx = (i + course.holes.length) % course.holes.length; plan = null;
+  autoHold = pos && atCourse() ? course.holes.indexOf(nearestHole(course, pos)) : null;
   keepCourse(); renderHole();
 }
-$('prevHole').addEventListener('click', () => pickHole(-1));
-$('nextHole').addEventListener('click', () => pickHole(1));
+$('prevHole').addEventListener('click', () => goHole(holeIdx - 1));
+$('nextHole').addEventListener('click', () => goHole(holeIdx + 1));
+$('holeStrip').addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); if (b) goHole(+b.dataset.h); });
 
 /* ---------- GPS ---------- */
-$('gpsBtn').addEventListener('click', () => {
-  if (watchId != null) { stopGps(); return; }
-  if (!navigator.geolocation) { $('gpsStatus').textContent = 'No GPS in this browser'; return; }
-  watchId = navigator.geolocation.watchPosition(onPos, (e) => { $('gpsStatus').textContent = 'GPS error: ' + e.message; },
-    { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
-  $('gpsBtn').textContent = 'Stop GPS';
-  keepAwake('gps', true);
-});
-function stopGps() {
+let gpsNote = ''; // a message that replaces the normal GPS line
+$('gpsBtn').addEventListener('click', () => { if (watchId != null) stopGps(); else { gpsNote = ''; startGps(); } });
+function startGps(note = 'Finding you…') {
+  if (!navigator.geolocation) { gpsNote = 'No GPS in this browser'; renderHole(); return; }
+  gpsNote = note;
+  if (watchId == null) {
+    watchId = navigator.geolocation.watchPosition(onPos, (e) => { gpsNote = e.code === 1 ? 'Location is blocked. Allow it for this site in Settings, then start GPS again.' : 'No GPS signal yet. Step into the open.'; if (e.code === 1) stopGps(true); else renderHole(); },
+      { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+    keepAwake('gps', true);
+  }
+  renderHole();
+}
+function stopGps(keepNote) {
   navigator.geolocation.clearWatch(watchId); watchId = null; pos = null;
   keepAwake('gps', false);
-  $('gpsBtn').textContent = 'Start GPS'; $('gpsStatus').textContent = 'GPS off'; renderHole();
+  if (!keepNote) gpsNote = '';
+  renderHole();
 }
+// More than 2 km from every hole means you are only looking at the course.
+const atCourse = () => !!pos && !!course && awayFrom(course, pos) < 2000;
 function onPos(p) {
   pos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy };
-  $('gpsStatus').textContent = `GPS ±${Math.round(S.units === 'yd' ? g.toYards(pos.acc) : pos.acc)} ${unit()}`;
-  if (course) {
+  gpsNote = '';
+  if (atCourse()) {
     const near = course.holes.indexOf(nearestHole(course, pos));
-    if (near !== autoHold) { autoHold = null; if (near >= 0 && near !== holeIdx) { holeIdx = near; keepCourse(); } }
+    if (near !== autoHold) { autoHold = null; if (near >= 0 && near !== holeIdx) { holeIdx = near; plan = null; keepCourse(); } }
   }
   renderHole();
 }
 $('markPin').addEventListener('click', () => {
-  if (!pos) { $('gpsStatus').textContent = 'Start GPS first, then stand at the pin'; return; }
+  if (!pos) { startGps('Finding you. Stand at the pin and tap Mark pin here again.'); return; }
+  if (course && !atCourse()) { gpsNote = 'You are not at this course, so the pin was not marked.'; renderHole(); return; }
   const at = { lat: pos.lat, lon: pos.lon };
   if (course) S.pins = { ...S.pins, [pinKey()]: at }; else S.pin = at;
   store.save(); renderHole();
@@ -210,58 +269,125 @@ function conditions() {
   };
 }
 
-function renderHole() {
+// Where distances start: you, when you are at the course. Otherwise the tee, so a hole can be studied from home.
+function origin() {
+  if (!course) return pos && { at: pos, me: true };
+  if (atCourse()) return { at: pos, me: true };
   const h = hole();
-  $('holeTitle').textContent = h ? `Hole ${h.ref ?? holeIdx + 1}` : (pinHere() ? 'Marked pin' : 'No hole');
-  $('holeSub').textContent = h ? `${h.par ? 'Par ' + h.par : ''}${h.par && h.length ? ' · ' : ''}${h.length ? `${fmt(h.length)} ${unit()}` : pinHere() ? 'Distance to your marked green' : 'Not on the map: mark the green'}${h.si ? ' · SI ' + h.si : ''}` : (pinHere() ? 'Distance to your marked pin' : 'Pick a course or mark a pin');
-  const t = target();
+  return h?.line.length ? { at: h.line[0], me: false } : null;
+}
+function gpsLine(from) {
+  if (gpsNote) return gpsNote;
+  if (!pos) return !course ? (pinHere() ? 'Start GPS for the distance to your marked pin.' : 'Not in the list? Stand at the pin and tap Mark pin here. You then get the distance to it from wherever you stand.') : from ? 'From the tee. Start GPS for the distance from where you stand.' : 'Start GPS, stand in the middle of the green and tap Mark pin here. It is remembered for next time.';
+  const acc = `GPS is on, accurate to ${fmt(pos.acc)} ${unit()}`;
+  if (!course || from?.me) return acc;
+  const far = awayFrom(course, pos);
+  return `You are ${far < 10000 ? (far / 1000).toFixed(1) : Math.round(far / 1000)} km from this course.${from ? ' Distances are from the tee.' : ''}`;
+}
+function renderHole() {
+  const h = hole(), from = origin(), t = target(), pin = pinHere();
+  $('holeTitle').textContent = h ? `Hole ${h.ref ?? holeIdx + 1}` : (pin ? 'Marked pin' : 'No course yet');
+  $('holeSub').textContent = h ? `${h.par ? 'Par ' + h.par : ''}${h.par && h.length ? ' · ' : ''}${h.length ? `${fmt(h.length)} ${unit()}` : pin ? 'Distance to your marked green' : 'Not on the map: mark the green'}${h.si ? ' · SI ' + h.si : ''}` : (pin ? 'Distance to your marked pin' : 'Pick one to see every hole');
+  $('prevHole').style.visibility = $('nextHole').style.visibility = h ? '' : 'hidden';
   let d = null;
-  if (pos && t?.polygon) d = g.greenDistances(pos, t.polygon);
-  else if (pos && t?.point) { const c = g.haversine(pos, t.point); d = { front: null, center: c, back: null }; }
-  $('dFront').textContent = d ? fmt(d.front) : '–';
-  $('dCenter').textContent = d ? fmt(d.center) : '–';
-  $('dBack').textContent = d ? fmt(d.back) : '–';
-  const pinD = pos && t?.polygon && pinHere() ? g.haversine(pos, pinHere()) : null;
+  if (from && t?.polygon) d = g.greenDistances(from.at, t.polygon);
+  else if (from && t?.point) d = { front: null, center: g.haversine(from.at, t.point), back: null };
+  $('yards').hidden = !d; $('yards').classList.toggle('one', !!d && d.front == null);
+  if (d) { $('dFront').textContent = fmt(d.front); $('dCenter').textContent = fmt(d.center); $('dBack').textContent = fmt(d.back); }
+  const pinD = from && t?.polygon && pin ? g.haversine(from.at, pin) : null;
   if (pinD != null) $('holeSub').textContent += ` · Pin ${fmt(pinD)} ${unit()}`;
+  $('lblC').textContent = d && d.front == null ? (h ? 'To the green' : 'To the pin') : 'Centre';
+  $('playsLike').textContent = '';
   if (d) {
     const pl = g.playsLike({ distance: pinD ?? d.center, ...conditions() });
-    $('playsLike').textContent = Math.abs(pl - (pinD ?? d.center)) >= 1 ? `Plays like ${fmt(pl)} ${unit()}` : '';
     const rec = g.recommendClub(pl, g.bagFromShots(byClub()));
-    if (rec) $('playsLike').textContent += `${$('playsLike').textContent ? ' · ' : ''}${rec.club} (${fmt(rec.carry)})`;
-  } else $('playsLike').textContent = '';
-  // hazards
-  const el = $('hazards');
-  if (pos && h && course) {
-    const tgt = t?.polygon ? g.centroid(t.polygon) : null;
-    const hz = hazardsNear(course, h).map((x) => ({ ...x }));
-    const list = tgt ? g.hazardCarries(pos, tgt, hz).filter((x) => x.back > 0 && x.front < 400).slice(0, 8) : [];
-    el.className = 'list';
-    el.innerHTML = list.length ? list.map((x) => `<div><b>${x.type === 'water' ? '💧 Water' : '🏖 Bunker'}</b><span>${fmt(x.front)} – ${fmt(x.back)} ${unit()}${x.inPlay ? '' : ' (off line)'}</span></div>`).join('') : '<div>No hazards near this hole</div>';
-  } else { el.className = 'list muted'; el.textContent = course ? 'Start GPS to see hazard carries' : 'None loaded'; }
+    $('playsLike').textContent = [Math.abs(pl - (pinD ?? d.center)) >= 1 ? `Plays like ${fmt(pl)} ${unit()}` : '', rec ? `${rec.club} (${fmt(rec.carry)})` : ''].filter(Boolean).join(' · ');
+  }
+  $('gpsStatus').textContent = gpsLine(from);
+  $('gpsBtn').textContent = watchId != null ? 'Stop GPS' : 'Start GPS';
+  const c = conditions();
+  $('condNow').textContent = [c.windMs ? `${$('wind').value} km/h ${{ head: 'into you', tail: 'helping', none: 'across' }[c.windDir]}` : '', c.tempC !== 20 ? `${c.tempC} °C` : ''].filter(Boolean).join(', ');
+  renderStrip(); renderHazards(h, from, t); renderMap(); paintShot();
 }
+function renderStrip() {
+  const el = $('holeStrip'); el.hidden = !course;
+  if (!course) return;
+  const key = `${course.name}${course.holes.length}${Object.keys(S.pins || {}).length}`;
+  if (el.dataset.key !== key) {
+    el.dataset.key = key;
+    el.innerHTML = course.holes.map((x, i) => { const n = x.ref ?? i + 1, ok = x.green || x.line.length || S.pins?.[`${course.name}#${n}`]; return `<button data-h="${i}"${ok ? '' : ' class="off"'} aria-label="Hole ${n}">${n}</button>`; }).join('');
+  }
+  [...el.children].forEach((b, i) => { b.classList.toggle('on', i === holeIdx); if (i === holeIdx) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  const on = el.children[holeIdx];
+  if (on && el.scrollWidth > el.clientWidth && el.dataset.at !== String(holeIdx)) { el.dataset.at = holeIdx; el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2; }
+}
+function renderHazards(h, from, t) {
+  const to = t && (t.polygon ? g.centroid(t.polygon) : t.point);
+  $('hazCard').hidden = !(h && from && to && h.line.length);
+  if ($('hazCard').hidden) return;
+  const list = g.hazardCarries(from.at, to, hazardsNear(course, h)).filter((x) => x.back > 0 && x.front < 450 && x.offLineDeg < 100).slice(0, 8);
+  $('hazards').innerHTML = list.map((x) => `<div><span class="hz"><i class="k ${x.type}"></i><span><b>${x.type === 'water' ? 'Water' : 'Bunker'}</b><small>${Math.sin((x.offLineDeg * Math.PI) / 180) * (x.front + x.back) / 2 < 12 ? 'On your line' : x.side === 'left' ? 'Left' : 'Right'}</small></span></span><span class="hzd"><span><small>Reach</small>${fmt(x.front)}</span><span><small>Clear</small>${fmt(x.back)}</span></span></div>`).join('') || '<div class="muted">No bunkers or water on the map near this hole.</div>';
+}
+
+/* ---------- hole map ---------- */
+let view = null;
+function renderMap() {
+  const h = hole(), drawn = !!(h?.line.length || h?.green);
+  // Without a picture the left side of an iPad would stay empty, so the lower cards move there. On a phone nothing changes.
+  const side = $('play').children[course && !drawn ? 0 : 1];
+  if ($('warmCard').parentNode !== side) side.append($('condCard'), $('watchCard'), $('warmCard'));
+  $('mapCard').hidden = !course; if (!course) return;
+  $('holeMap').toggleAttribute('hidden', !drawn); $('mapNone').hidden = drawn; $('planBar').hidden = !drawn;
+  if (!drawn) { $('mapNone').textContent = `Hole ${h.ref ?? holeIdx + 1} is not on OpenStreetMap yet, so there is no picture of it. You can still mark the green and get distances to it.`; return; }
+  const from = origin(), pin = pinHere(), me = from?.me && awayFrom({ holes: [h] }, pos) < 250 ? pos : null; // on another hole you would shrink the picture
+  view = drawHole($('holeMap'), { course, hole: h, me, from: from?.at, plan, pin, fmt, unit: unit() });
+  $('planClear').hidden = !plan;
+  if (plan && from) {
+    const club = g.recommendClub(g.playsLike({ distance: g.haversine(from.at, plan), ...conditions() }), g.bagFromShots(byClub()));
+    const inside = course.hazards.find((z) => g.pointInPolygon(plan, z.polygon));
+    $('planText').innerHTML = `<b>${fmt(g.haversine(from.at, plan))} ${unit()}</b> to this spot${club ? ` with your ${esc(club.club)}` : ''}, <b>${fmt(g.haversine(plan, pin || view?.end || plan))} ${unit()}</b> left${inside ? `. That is in the ${inside.type === 'water' ? 'water' : 'bunker'}` : ''}`;
+  } else $('planText').textContent = 'Tap the map to plan a shot. The light strip shows the line of play, not the real edge of the fairway.';
+}
+$('holeMap').addEventListener('click', (e) => {
+  if (!view || !origin()) return;
+  const b = $('holeMap').getBoundingClientRect();
+  plan = view.back(e.clientX - b.left, e.clientY - b.top); renderMap();
+});
+$('planClear').addEventListener('click', () => { plan = null; renderMap(); });
+{ let was = ''; new ResizeObserver(([e]) => { const now = `${Math.round(e.contentRect.width)}x${Math.round(e.contentRect.height)}`; if (now !== was && e.contentRect.width) { was = now; requestAnimationFrame(renderMap); } }).observe($('holeMap')); }
+
 ['temp', 'wind', 'windDir', 'elev', 'alt'].forEach((id) => $(id).addEventListener('input', renderHole));
 
 $('autoElev').addEventListener('click', async () => {
   const t = target();
-  if (!pos || !t) { $('gpsStatus').textContent = 'Need GPS and a target first'; return; }
+  const from = origin();
+  if (!from || !t) { $('condNote').textContent = 'Pick a course or mark a pin first.'; return; }
+  $('condNote').textContent = 'Looking up…';
   const tp = t.polygon ? g.centroid(t.polygon) : t.point;
   try {
-    const r = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${pos.lat},${tp.lat}&longitude=${pos.lon},${tp.lon}`);
+    const r = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${from.at.lat},${tp.lat}&longitude=${from.at.lon},${tp.lon}`);
     const j = await r.json();
     $('elev').value = (j.elevation[1] - j.elevation[0]).toFixed(1);
     $('alt').value = Math.round(j.elevation[0]);
-    renderHole();
-  } catch { $('gpsStatus').textContent = 'Elevation lookup failed'; }
+    $('condNote').textContent = ''; renderHole();
+  } catch { $('condNote').textContent = 'The height lookup did not answer. Try again, or type it in.'; }
 });
 
 /* ---------- shot measuring ---------- */
+let shotNote = '';
+function paintShot() { // only the next step is highlighted
+  const step = lastShot ? 2 : shotStart ? 1 : 0;
+  $('shotStart').classList.toggle('primary', step === 0); $('shotEnd').classList.toggle('primary', step === 1);
+  $('shotEnd').disabled = !shotStart; $('shotSaveRow').hidden = step !== 2;
+  $('shotStart').textContent = step ? 'Start again' : 'Ball is here';
+  $('shotResult').textContent = shotNote || (step === 1 ? `Hit, then walk to your ball and tap Measure.${pos ? ` ${fmt(g.haversine(shotStart, pos))} ${unit()} so far.` : ''}` : 'Stand at your ball and tap Ball is here.');
+}
 $('shotStart').addEventListener('click', () => {
-  if (!pos) { $('shotResult').textContent = 'Start GPS first'; return; }
-  shotStart = { lat: pos.lat, lon: pos.lon };
-  $('shotResult').textContent = 'Start saved. Hit, walk to the ball, tap Measure.';
+  if (!pos) { shotNote = watchId != null ? 'Still finding you. Try again in a moment.' : 'GPS is starting. Tap Ball is here again when it has found you.'; if (watchId == null) startGps(); else paintShot(); return; }
+  shotStart = { lat: pos.lat, lon: pos.lon }; lastShot = null; shotNote = ''; paintShot();
 });
 $('shotEnd').addEventListener('click', () => {
-  if (!pos || !shotStart) { $('shotResult').textContent = 'Tap Ball is here before the shot'; return; }
+  if (!pos || !shotStart) { shotNote = 'GPS is off. Start it, then tap Measure.'; paintShot(); return; }
   const carry = g.haversine(shotStart, pos);
   let off = 0, txt = '';
   const t = target();
@@ -273,12 +399,12 @@ $('shotEnd').addEventListener('click', () => {
     txt = ` · ${fmt(Math.abs(off))} ${unit()} ${off >= 0 ? 'right' : 'left'} of line`;
   }
   lastShot = { carry, offline: off };
-  $('shotResult').textContent = `Distance ${fmt(carry)} ${unit()}${txt}`;
+  shotNote = `${fmt(carry)} ${unit()}${txt}. Choose the club and save it.`; paintShot();
 });
 $('shotSave').addEventListener('click', () => {
   if (!lastShot) return;
   S.shots.push({ club: $('shotClub').value, ...lastShot, t: Date.now() }); store.save(); lastShot = null;
-  $('shotResult').textContent = 'Saved to your bag'; shotStart = null; renderHole();
+  shotNote = 'Saved to your Bag. Tap Ball is here for the next shot.'; shotStart = null; renderHole();
 });
 
 /* ---------- scorecard ---------- */
@@ -519,13 +645,13 @@ fillClubSelects();
   const most = Object.entries(byClub()).sort((x, y) => y[1].length - x[1].length)[0];
   if (most) $('dClub').value = most[0];
 }
-renderAll(); renderWarm();
+renderAll(); renderWarm(); paintPicker();
 watch = initWatch({ S, store, fmt, unit, esc, ownBag: () => g.bagFromShots(byClub()), getCourse: () => course, onGreens: renderHole,
   onShots: (list) => { S.shots.push(...list); renderBag(); },
   // puts the scores from the watch on the scorecard, with the right pars
   onRound: async (r, b) => {
     if (S.card?.some((h) => h.gross != null) && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Replace the card?'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'To scorecard'; }, 3500); return; }
-    if (course?.name !== r.name) { try { const c = (await loadCourses()).find((x) => x.id === r.id); if (c) { const got = await openCourse(c); got.id = c.id; useCourse(got, c.name); } } catch { /* offline: keep the pars on the card */ } }
+    if (course?.name !== r.name) { try { const c = (await loadCourses()).find((x) => x.id === r.id); if (c) { const got = await openCourse(c); got.id = c.id; useCourse(got, c.name, { id: c.id, name: c.name }); } } catch { /* offline: keep the pars on the card */ } }
     ensureCard(); emptyCard();
     Object.entries(r.scores).forEach(([ref, n]) => { if (S.card[ref - 1]) S.card[ref - 1].gross = n; });
     store.save(); renderCard(); document.querySelector('nav button[data-tab="score"]').click();
@@ -542,7 +668,7 @@ if (S.fx !== false) startFx();
 let tiltOn = false;
 async function startFx() {
   try {
-    const m = await import('./fx.bundle.js?v=26');
+    const m = await import('./fx.bundle.js?v=27');
     if (!tiltOn) { m.initTilt(); tiltOn = true; }
     fx = m.initFx();
   } catch { document.body.classList.add('fx-off'); }

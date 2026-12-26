@@ -34,7 +34,7 @@ It works offline after the first load. Course search and elevation need a connec
 
 | Area | What you get |
 |---|---|
-| **Play** | All South African courses on OpenStreetMap built in (search, near me, by province), worldwide course search, live front, centre and back distances, hazard carries, auto hole switching, mark-a-pin for unmapped courses, plays-like distance (slope, temperature, wind, altitude), club suggestion, GPS shot measuring, 12-minute warm-up checklist |
+| **Play** | All South African courses on OpenStreetMap built in (search, near me, by province), worldwide course search, a tap-a-dot map of South Africa, a drawn map of every mapped hole (tap it to plan a shot), front, centre and back distances from the tee or live by GPS, hazard carries, auto hole switching, mark-a-pin for unmapped courses, plays-like distance (slope, temperature, wind, altitude), club suggestion, GPS shot measuring, 12-minute warm-up checklist |
 | **Score** | 18-hole scorecard with strokes received, net score, Stableford, optional putts, fairways and greens per hole |
 | **Index** | WHS-style handicap index, round history, performance card (scoring average, putts, fairways, greens, up and down), differential trend, plain-language focus areas taken from your own numbers |
 | **Putt** | Simulated putt read from length, stimp and slope, with slope measured by the phone's motion sensors |

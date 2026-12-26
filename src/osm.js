@@ -1,5 +1,5 @@
 // Free course data from OpenStreetMap (Nominatim + Overpass). Data is ODbL, credit OpenStreetMap contributors.
-import { centroid, haversine, pointInPolygon } from './core.js?v=26';
+import { centroid, haversine, pointInPolygon } from './core.js?v=27';
 
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 const OSM_API = 'https://api.openstreetmap.org/api/0.6/map.json';
@@ -144,12 +144,13 @@ export function nearestHole(course, pos) {
   return best;
 }
 
-export function hazardsNear(course, hole, radius = 60) {
+// Measured to the whole hole line, so a bunker halfway down a straight hole counts too.
+export function hazardsNear(course, hole, radius = 50) {
   if (!hole.green && !hole.line.length) return [];
   const end = hole.green ? centroid(hole.green) : hole.line[hole.line.length - 1];
   return course.hazards.filter((h) => {
     const c = centroid(h.polygon);
-    return hole.line.some((p) => haversine(p, c) < radius) || haversine(end, c) < radius;
+    return toHoleLine(c, hole.line) < radius || haversine(end, c) < radius;
   });
 }
 

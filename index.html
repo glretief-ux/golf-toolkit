@@ -12,76 +12,99 @@
 <meta name="description" content="Golf GPS, scoring, handicap, putt reads, ball-flight tracking and swing analysis. Free, private, runs in your browser.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 <title>Golf Toolkit</title>
 <script>addEventListener('error',function(e){var v=document.getElementById('ver');if(v)v.textContent='Error: '+(e.message||'script')+' '+(e.lineno||'')},true);addEventListener('unhandledrejection',function(e){var v=document.getElementById('ver');if(v)v.textContent='Error: '+(e.reason&&e.reason.message||e.reason)})</script>
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f8a4c"/><path d="M15 29V9l12 5.2L15 19.5" fill="#fff"/><path d="M15 9v20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="17" cy="30.4" rx="8.5" ry="2.6" fill="#0e3b2a" opacity=".55"/><circle cx="24.5" cy="29.4" r="2.1" fill="#fff"/></svg><h1>Golf Toolkit<small id="ver">Play · Score · Practise · v26</small></h1></div>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f8a4c"/><path d="M15 29V9l12 5.2L15 19.5" fill="#fff"/><path d="M15 9v20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="17" cy="30.4" rx="8.5" ry="2.6" fill="#0e3b2a" opacity=".55"/><circle cx="24.5" cy="29.4" r="2.1" fill="#fff"/></svg><h1>Golf Toolkit<small id="ver">Play · Score · Practise · v27</small></h1></div>
   <div class="row" style="margin:0"><button id="fxBtn" class="chip" aria-label="Toggle 3D effects">3D</button><button id="unitBtn" class="chip" aria-label="Switch units">m</button></div>
 </header>
 
 <main>
   <!-- PLAY -->
   <section id="play" class="tab active">
-    <div class="card">
-      <label>Course</label>
-      <div class="row">
-        <input id="courseQ" type="search" placeholder="Course or town" enterkeyhint="search">
-        <button id="courseGo" class="btn">Find</button>
+    <div class="col">
+      <div class="card" id="courseCard">
+        <div id="courseBar" hidden>
+          <div><b id="courseName"></b><span id="courseInfo" class="muted"></span></div>
+          <button id="courseChange" class="btn" aria-expanded="false" aria-controls="coursePick">Change</button>
+        </div>
+        <div id="coursePick">
+          <h2 id="pickTitle">Where are you playing?</h2>
+          <div class="row">
+            <input id="courseQ" type="search" placeholder="Course or town" enterkeyhint="search" aria-label="Course or town">
+            <button id="courseGo" class="btn primary">Find</button>
+          </div>
+          <div class="row"><button id="courseNear" class="btn">Near me</button><button id="courseAll" class="btn">By province</button></div>
+          <div id="recent" hidden></div>
+          <div id="provBox" class="row" hidden><select id="provSel" aria-label="Province"></select></div>
+          <div id="courseStatus" class="muted" role="status"></div>
+          <div id="courseList" class="list"></div>
+          <button id="showSa" class="btn wide">Back to the map</button>
+          <div id="saBox">
+            <svg id="saMap" role="img" aria-label="Map of the golf courses in South Africa"></svg>
+            <div class="legend muted"><span><i class="k full"></i>Full hole map</span><span><i class="k some"></i>Course, no full map yet</span></div>
+          </div>
+        </div>
       </div>
-      <div class="row"><button id="courseNear" class="btn">Near me</button><button id="courseAll" class="btn">By province</button></div>
-      <div id="provBox" class="row" hidden><select id="provSel" aria-label="Province"></select></div>
-      <div id="courseList" class="list"></div>
-      <div id="courseStatus" class="muted"></div>
+
+      <div class="card" id="mapCard" hidden>
+        <svg id="holeMap" role="img" aria-label="Map of this hole"></svg>
+        <div id="mapNone" class="muted" hidden></div>
+        <div id="planBar"><span id="planText" role="status"></span><button id="planClear" class="btn" hidden>Clear</button></div>
+      </div>
     </div>
 
-    <div class="card hero">
-      <div class="row between">
-        <button id="prevHole" class="btn sm" aria-label="Previous hole">‹</button>
-        <div class="center"><div id="holeTitle" class="big">No hole</div><div id="holeSub" class="muted">Pick a course or mark a pin</div></div>
-        <button id="nextHole" class="btn sm" aria-label="Next hole">›</button>
+    <div class="col">
+      <div class="card hero">
+        <div class="row between">
+          <button id="prevHole" class="btn sm" aria-label="Previous hole">‹</button>
+          <div class="center"><div id="holeTitle" class="big">No course yet</div><div id="holeSub" class="muted"></div></div>
+          <button id="nextHole" class="btn sm" aria-label="Next hole">›</button>
+        </div>
+        <div id="yards" class="yards" hidden>
+          <div><span class="lbl">Front</span><span id="dFront" class="num">–</span></div>
+          <div class="mid"><span id="lblC" class="lbl">Centre</span><span id="dCenter" class="num huge">–</span></div>
+          <div><span class="lbl">Back</span><span id="dBack" class="num">–</span></div>
+        </div>
+        <div id="playsLike" class="plays muted"></div>
+        <div id="gpsStatus" class="muted" role="status"></div>
+        <div class="row">
+          <button id="gpsBtn" class="btn primary">Start GPS</button>
+          <button id="markPin" class="btn">Mark pin here</button>
+        </div>
+        <div id="holeStrip" aria-label="Holes" hidden></div>
       </div>
-      <div class="yards">
-        <div><span class="lbl">Front</span><span id="dFront" class="num">–</span></div>
-        <div class="mid"><span class="lbl">Centre</span><span id="dCenter" class="num huge">–</span></div>
-        <div><span class="lbl">Back</span><span id="dBack" class="num">–</span></div>
-      </div>
-      <div id="playsLike" class="plays muted"></div>
-      <div id="gpsStatus" class="muted">GPS off</div>
-      <div class="row">
-        <button id="gpsBtn" class="btn primary">Start GPS</button>
-        <button id="markPin" class="btn">Mark pin here</button>
-      </div>
-    </div>
 
-    <div class="card">
-      <label>Hazards on this hole</label>
-      <div id="hazards" class="list muted">None loaded</div>
-    </div>
+      <div class="card" id="hazCard" hidden>
+        <h2>Hazards on this hole</h2>
+        <div id="hazards" class="list"></div>
+      </div>
 
-    <details class="card">
-      <summary>Conditions (plays-like)</summary>
+      <div class="card" id="shotCard">
+        <h2>Measure a shot</h2>
+        <div id="shotResult" class="muted" role="status"></div>
+        <div class="row">
+          <button id="shotStart" class="btn primary">Ball is here</button>
+          <button id="shotEnd" class="btn" disabled>Measure</button>
+        </div>
+        <div id="shotSaveRow" class="row" hidden><select id="shotClub" aria-label="Club"></select><button id="shotSave" class="btn primary">Save shot</button></div>
+      </div>
+
+    <details class="card" id="condCard">
+      <summary>Wind and weather<span id="condNow"></span></summary>
       <div class="grid2">
         <label>Temperature °C<input id="temp" type="number" inputmode="decimal" value="20"></label>
         <label>Wind km/h<input id="wind" type="number" inputmode="decimal" value="0"></label>
         <label>Wind is<select id="windDir"><option value="head">Into you</option><option value="tail">Helping</option><option value="none">Across</option></select></label>
         <label>Elevation change m (+ uphill)<input id="elev" type="number" inputmode="decimal" value="0"></label>
         <label>Altitude m<input id="alt" type="number" inputmode="decimal" value="0"></label>
-        <button id="autoElev" class="btn">Auto elevation</button>
+        <button id="autoElev" class="btn">Look up height</button>
       </div>
+      <div id="condNote" class="muted" role="status"></div>
     </details>
-
-    <div class="card">
-      <label>Measure a shot</label>
-      <div class="row">
-        <button id="shotStart" class="btn">Ball is here</button>
-        <button id="shotEnd" class="btn primary">Measure</button>
-      </div>
-      <div class="row"><select id="shotClub"></select><button id="shotSave" class="btn">Save shot</button></div>
-      <div id="shotResult" class="muted">Stand at the ball, tap Ball is here, hit, walk to it, tap Measure.</div>
-    </div>
 
     <details class="card guide" id="watchCard">
       <summary>Apple Watch</summary>
@@ -134,11 +157,11 @@
       </div>
       <p id="waStatus" class="result" role="status"></p>
     </details>
-    <div class="card">
-      <details class="more"><summary>Pre-round warm-up (12 minutes)</summary>
-        <div id="warmList" class="checks"></div>
-        <div class="muted">Tap each step to tick it off. Ticks reset every day.</div>
-      </details>
+    <details class="card" id="warmCard">
+      <summary>Warm-up, 12 minutes<span id="warmNow"></span></summary>
+      <div id="warmList" class="checks"></div>
+      <div class="muted">Tap each step to tick it off. Ticks reset every day.</div>
+    </details>
     </div>
   </section>
 
@@ -416,6 +439,6 @@
   <button data-tab="range">Driving <br>range</button>
   <button data-tab="monitor">Monitor</button>
 </nav>
-<script type="module" src="app.js?v=26"></script>
+<script type="module" src="app.js?v=27"></script>
 </body>
 </html>

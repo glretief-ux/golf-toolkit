@@ -1,5 +1,5 @@
 // Apple Watch: pairs the app with the watch server (watch/worker.js) and brings shots and scores back.
-import { CLUBS } from './backup.js?v=26';
+import { CLUBS } from './backup.js?v=27';
 
 const $ = (id) => document.getElementById(id);
 // Typical club distances in metres, used until your own shots replace them.

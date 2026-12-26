@@ -182,8 +182,8 @@ export function hazardCarries(player, target, hazards) {
     const near = distanceToPolygon(player, h.polygon);
     const far = Math.max(...h.polygon.map((p) => haversine(player, p)));
     const c = centroid(h.polygon);
-    const off = Math.abs(angleDiff(line, bearing(player, c)));
-    return { type: h.type, front: near, back: far, inPlay: off < 35, offLineDeg: round1(off) };
+    const turn = angleDiff(line, bearing(player, c)), off = Math.abs(turn);
+    return { type: h.type, front: near, back: far, inPlay: off < 35, offLineDeg: round1(off), side: turn < 0 ? 'left' : 'right' };
   }).sort((a, b) => a.front - b.front);
 }
 
